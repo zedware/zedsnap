@@ -1,0 +1,54 @@
+# ZedSnap
+
+ZedSnap is a standalone Windows screenshot tool. It captures the virtual desktop,
+supports region selection and annotation, copies the result to the clipboard, and
+can stitch vertically scrolling content. Excel range export is used when available.
+
+The application is intentionally offline and has no runtime package dependency. It
+targets x86 .NET Framework 4 and Windows 7 SP1 through Windows 11. The x86 binary
+also runs under WoW64 on 64-bit Windows.
+
+## Build
+
+Run from Windows PowerShell:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+Outputs are written to `artifacts\runtime`:
+
+- `zedsnap.exe`
+- `zedsnap.exe.config`
+- `zh\zedsnap.resources.dll`
+
+Direct launch waits 1.5 seconds before capturing so the user can switch windows.
+Use `--delay=<milliseconds>` to select a delay from 0 through 10000,
+`--locale=<culture>` to choose UI resources, and `--watermark=<text>` to set the
+initial watermark text. `--route-targets` enables Excel range routing before the
+normal capture UI.
+
+Exit code `0` means an image was copied to the clipboard, `1` means the user
+cancelled, and any other value indicates failure.
+
+## Test
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\test.ps1
+```
+
+The suite checks localization fallback, adaptive scrolling, pixel-exact stitching,
+ambiguity rejection, capture limits, native scrollbar targeting and pointer
+parking, then builds and self-tests the executable. Interactive fixtures remain
+available through switches on `tests\screenshot-scroll.test.ps1`.
+
+## Integration contract
+
+Hosts launch `zedsnap.exe` and consume the clipboard only after exit code `0`.
+The supported arguments and exit codes above are the stable process boundary.
+Hosts should retain their own shortcut, window-hiding, import, and fallback logic.
+
+ZedSnap limits stitched images to 24 million pixels, 30,000 rows, and 512 accepted
+segments. Uncertain joins are rejected instead of being silently merged.
+
+See `THIRD_PARTY_NOTICES.md` for attribution of icon geometry.

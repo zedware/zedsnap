@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- String-only .NET resources. English is the neutral fallback; zh contains Simplified Chinese. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Select" xml:space="preserve"><value>Select again</value></data>
+  <data name="Shape" xml:space="preserve"><value>Shape</value></data>
+  <data name="StraightRectangle" xml:space="preserve"><value>Square-corner rectangle</value></data>
+  <data name="RoundedRectangle" xml:space="preserve"><value>Rounded rectangle</value></data>
+  <data name="Circle" xml:space="preserve"><value>Circle</value></data>
+  <data name="Oval" xml:space="preserve"><value>Oval</value></data>
+  <data name="Arrow" xml:space="preserve"><value>Arrow</value></data>
+  <data name="Pen" xml:space="preserve"><value>Pen</value></data>
+  <data name="Text" xml:space="preserve"><value>Text</value></data>
+  <data name="Mosaic" xml:space="preserve"><value>Mosaic</value></data>
+  <data name="Step" xml:space="preserve"><value>Numbered step</value></data>
+  <data name="Watermark" xml:space="preserve"><value>Watermark</value></data>
+  <data name="WatermarkText" xml:space="preserve"><value>Watermark text</value></data>
+  <data name="Scroll" xml:space="preserve"><value>Scrolling capture</value></data>
+  <data name="ScrollArm" xml:space="preserve"><value>Click inside the selected rectangle to start scrolling</value></data>
+  <data name="ScrollArmed" xml:space="preserve"><value>Click selected area</value></data>
+  <data name="ScrollStart" xml:space="preserve"><value>Start scrolling</value></data>
+  <data name="ScrollContinue" xml:space="preserve"><value>Continue scrolling</value></data>
+  <data name="ScrollPause" xml:space="preserve"><value>Pause scrolling</value></data>
+  <data name="ScrollSelected" xml:space="preserve"><value>Ready · Start scrolling · Space: start/pause · Enter: done · Esc: back</value></data>
+  <data name="ScrollEnd" xml:space="preserve"><value>Reached the end. You can save or finish the capture.</value></data>
+  <data name="ScrollBottom" xml:space="preserve"><value>Capturing the final rows below your selection...</value></data>
+  <data name="ScrollStopped" xml:space="preserve"><value>Paused. Save, finish, or continue scrolling.</value></data>
+  <data name="ScrollNoMovement" xml:space="preserve"><value>No scrolling detected. Choose a scrollable pane, or scroll it manually and continue.</value></data>
+  <data name="ScrollSendFailed" xml:space="preserve"><value>Cannot scroll this window. It may be elevated or not responding.</value></data>
+  <data name="ScrollRunning" xml:space="preserve"><value>Capturing automatically · Space: pause</value></data>
+  <data name="ScrollCalibrating" xml:space="preserve"><value>Measuring scroll distance with small steps · Space: pause</value></data>
+  <data name="ScrollPreviewAction" xml:space="preserve"><value>Open preview</value></data>
+  <data name="ScrollAnnotations" xml:space="preserve"><value>Scrolling capture starts without the current annotations. Continue?</value></data>
+  <data name="ScrollSmall" xml:space="preserve"><value>Select an area at least 80 x 100 pixels for scrolling capture.</value></data>
+  <data name="ScrollReady" xml:space="preserve"><value>Scroll down slowly; pause after each scroll</value></data>
+  <data name="ScrollWaiting" xml:space="preserve"><value>Waiting for the page to settle...</value></data>
+  <data name="ScrollPaused" xml:space="preserve"><value>Paused: return to the original window and position</value></data>
+  <data name="ScrollMismatch" xml:space="preserve"><value>Cannot match content. Scroll back to the last captured position and continue to retry with small steps. If even the smallest scroll jumps past the overlap, select a taller area.</value></data>
+  <data name="ScrollLimit" xml:space="preserve"><value>Image size limit reached. Preview contains the captured portion only.</value></data>
+  <data name="ScrollHotkey" xml:space="preserve"><value>Space/Enter/Esc shortcuts are unavailable. Close other capture tools and try again.</value></data>
+  <data name="ScrollTarget" xml:space="preserve"><value>Keep the selection inside one visible window's scrolling content.</value></data>
+  <data name="ScrollFinish" xml:space="preserve"><value>Preview (Enter)</value></data>
+  <data name="ScrollBack" xml:space="preserve"><value>Back (Esc)</value></data>
+  <data name="ScrollPreview" xml:space="preserve"><value>Scrolling capture preview</value></data>
+  <data name="ScrollPartial" xml:space="preserve"><value>Not all content was captured. Review the image before copying or saving.</value></data>
+  <data name="Undo" xml:space="preserve"><value>Undo (Ctrl+Z)</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Done" xml:space="preserve"><value>Done (Enter)</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel (Esc)</value></data>
+  <data name="ImageFilter" xml:space="preserve"><value>PNG image (*.png)|*.png|JPEG image (*.jpg)|*.jpg</value></data>
+  <data name="ClipboardUnavailable" xml:space="preserve"><value>The clipboard is unavailable.</value></data>
+  <data name="Color" xml:space="preserve"><value>Color</value></data>
+  <data name="Thickness" xml:space="preserve"><value>Line width</value></data>
+  <data name="FontSize" xml:space="preserve"><value>Font size</value></data>
+  <data name="Bold" xml:space="preserve"><value>Bold</value></data>
+  <data name="MosaicSize" xml:space="preserve"><value>Mosaic size</value></data>
+  <data name="StepSize" xml:space="preserve"><value>Callout size</value></data>
+  <data name="AppTitle" xml:space="preserve"><value>ZedSnap Screen Tool</value></data>
+  <data name="InvalidScrollBounds" xml:space="preserve"><value>Invalid scrolling content bounds.</value></data>
+  <data name="NoCapturedFrames" xml:space="preserve"><value>No captured frames.</value></data>
+  <data name="CaptureFailed" xml:space="preserve"><value>Capture failed.</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>Could not save the image.</value></data>
+  <data name="ImageDimensions" xml:space="preserve"><value>{0} × {1}</value></data>
+  <data name="ScrollPreviewTitle" xml:space="preserve"><value>Scrolling capture preview — {0} × {1}</value></data>
+  <data name="ShapeTooltip" xml:space="preserve"><value>{0}: {1}</value></data>
+</root>

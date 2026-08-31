@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- String-only .NET resources. English is the neutral fallback; zh contains Simplified Chinese. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Select" xml:space="preserve"><value>重新选区</value></data>
+  <data name="Shape" xml:space="preserve"><value>形状</value></data>
+  <data name="StraightRectangle" xml:space="preserve"><value>直角矩形</value></data>
+  <data name="RoundedRectangle" xml:space="preserve"><value>圆角矩形</value></data>
+  <data name="Circle" xml:space="preserve"><value>圆形</value></data>
+  <data name="Oval" xml:space="preserve"><value>椭圆</value></data>
+  <data name="Arrow" xml:space="preserve"><value>箭头</value></data>
+  <data name="Pen" xml:space="preserve"><value>画笔</value></data>
+  <data name="Text" xml:space="preserve"><value>文字</value></data>
+  <data name="Mosaic" xml:space="preserve"><value>马赛克</value></data>
+  <data name="Step" xml:space="preserve"><value>序号</value></data>
+  <data name="Watermark" xml:space="preserve"><value>水印</value></data>
+  <data name="WatermarkText" xml:space="preserve"><value>水印文字</value></data>
+  <data name="Scroll" xml:space="preserve"><value>滚动截图</value></data>
+  <data name="ScrollArm" xml:space="preserve"><value>请点击选区内的滚动内容，开始滚动截图</value></data>
+  <data name="ScrollArmed" xml:space="preserve"><value>点击选区开始</value></data>
+  <data name="ScrollStart" xml:space="preserve"><value>开始滚动</value></data>
+  <data name="ScrollContinue" xml:space="preserve"><value>继续滚动</value></data>
+  <data name="ScrollPause" xml:space="preserve"><value>暂停滚动</value></data>
+  <data name="ScrollSelected" xml:space="preserve"><value>就绪 · 点击开始滚动 · 空格：开始/暂停 · Enter：完成 · Esc：返回</value></data>
+  <data name="ScrollEnd" xml:space="preserve"><value>已滚动到底部，可以保存或完成截图。</value></data>
+  <data name="ScrollBottom" xml:space="preserve"><value>正在补全选区下方的页面底部…</value></data>
+  <data name="ScrollStopped" xml:space="preserve"><value>已暂停，可以保存、完成或继续滚动。</value></data>
+  <data name="ScrollNoMovement" xml:space="preserve"><value>未检测到滚动，请选择可滚动区域，或手动滚动后继续。</value></data>
+  <data name="ScrollSendFailed" xml:space="preserve"><value>无法滚动此窗口，窗口可能以管理员身份运行或无响应。</value></data>
+  <data name="ScrollRunning" xml:space="preserve"><value>正在自动滚动截图 · 空格：暂停</value></data>
+  <data name="ScrollCalibrating" xml:space="preserve"><value>正在小步探测滚动距离 · 空格：暂停</value></data>
+  <data name="ScrollPreviewAction" xml:space="preserve"><value>打开预览</value></data>
+  <data name="ScrollAnnotations" xml:space="preserve"><value>滚动截图不包含当前标注，是否继续？</value></data>
+  <data name="ScrollSmall" xml:space="preserve"><value>滚动截图的选区至少需要 80 × 100 像素。</value></data>
+  <data name="ScrollReady" xml:space="preserve"><value>缓慢向下滚动，每次滚动后稍作停顿</value></data>
+  <data name="ScrollWaiting" xml:space="preserve"><value>正在等待页面稳定…</value></data>
+  <data name="ScrollPaused" xml:space="preserve"><value>已暂停：请返回原窗口并恢复原位置和大小</value></data>
+  <data name="ScrollMismatch" xml:space="preserve"><value>无法匹配内容。请向上滚回上次捕获的位置，点击继续以小步重试。如果最小滚动仍无法保留重叠内容，请重新选择更高的区域。</value></data>
+  <data name="ScrollLimit" xml:space="preserve"><value>已达到图片大小上限，预览仅包含已捕获的部分。</value></data>
+  <data name="ScrollHotkey" xml:space="preserve"><value>无法注册空格/Enter/Esc 快捷键，请关闭其他截图工具后重试。</value></data>
+  <data name="ScrollTarget" xml:space="preserve"><value>请将选区限制在同一个可见窗口的滚动内容内。</value></data>
+  <data name="ScrollFinish" xml:space="preserve"><value>预览 (Enter)</value></data>
+  <data name="ScrollBack" xml:space="preserve"><value>返回 (Esc)</value></data>
+  <data name="ScrollPreview" xml:space="preserve"><value>滚动截图预览</value></data>
+  <data name="ScrollPartial" xml:space="preserve"><value>未捕获全部内容，请检查图片后再复制或保存。</value></data>
+  <data name="Undo" xml:space="preserve"><value>撤销 (Ctrl+Z)</value></data>
+  <data name="Save" xml:space="preserve"><value>保存</value></data>
+  <data name="Done" xml:space="preserve"><value>完成 (Enter)</value></data>
+  <data name="Cancel" xml:space="preserve"><value>取消 (Esc)</value></data>
+  <data name="ImageFilter" xml:space="preserve"><value>PNG 图片 (*.png)|*.png|JPEG 图片 (*.jpg)|*.jpg</value></data>
+  <data name="ClipboardUnavailable" xml:space="preserve"><value>剪贴板暂时不可用。</value></data>
+  <data name="Color" xml:space="preserve"><value>颜色</value></data>
+  <data name="Thickness" xml:space="preserve"><value>线条粗细</value></data>
+  <data name="FontSize" xml:space="preserve"><value>字号</value></data>
+  <data name="Bold" xml:space="preserve"><value>粗体</value></data>
+  <data name="MosaicSize" xml:space="preserve"><value>马赛克大小</value></data>
+  <data name="StepSize" xml:space="preserve"><value>序号大小</value></data>
+  <data name="AppTitle" xml:space="preserve"><value>ZedSnap 截图工具</value></data>
+  <data name="InvalidScrollBounds" xml:space="preserve"><value>滚动截图的内容范围无效。</value></data>
+  <data name="NoCapturedFrames" xml:space="preserve"><value>尚未捕获任何图像。</value></data>
+  <data name="CaptureFailed" xml:space="preserve"><value>截图失败。</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>无法保存图片。</value></data>
+  <data name="ImageDimensions" xml:space="preserve"><value>{0} × {1}</value></data>
+  <data name="ScrollPreviewTitle" xml:space="preserve"><value>滚动截图预览 — {0} × {1}</value></data>
+  <data name="ShapeTooltip" xml:space="preserve"><value>{0}：{1}</value></data>
+</root>
