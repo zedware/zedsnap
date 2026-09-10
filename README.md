@@ -31,8 +31,11 @@ Use `--delay=<milliseconds>` to select a delay from 0 through 10000,
 initial watermark text. `--route-targets` enables Excel range routing before the
 normal capture UI.
 
+Saving a normal or scrolling capture closes ZedSnap after the file is saved.
+Cancelling the save dialog or a save failure leaves the capture open.
+
 Exit code `0` means an image was copied to the clipboard, `1` means the user
-cancelled, and any other value indicates failure.
+cancelled or saved to a file without copying, and any other value indicates failure.
 
 ## Test
 

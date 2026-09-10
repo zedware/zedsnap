@@ -1777,10 +1777,11 @@ namespace ZedSnap
                 using (var capture = new ScrollCaptureForm(area))
                 {
                     capture.ShowInTaskbar = ShowInTaskbar; // Desktop test runner can expose the same UI.
-                    if (capture.ShowDialog() == DialogResult.OK)
+                    var result = capture.ShowDialog();
+                    if (result == DialogResult.OK || capture.SavedToFile)
                     {
                         completed = true;
-                        Environment.ExitCode = 0;
+                        Environment.ExitCode = result == DialogResult.OK ? 0 : 1;
                         Close();
                     }
                 }
@@ -1827,6 +1828,10 @@ namespace ZedSnap
                 try
                 {
                     using (var image = RenderSelection()) image.Save(dialog.FileName);
+                    completed = true;
+                    // Exit code 0 is reserved for a new clipboard image.
+                    Environment.ExitCode = 1;
+                    Close();
                 }
                 catch (Exception error) { MessageBox.Show(this, Strings.Error("SaveFailed", error), Strings.Get("AppTitle"), MessageBoxButtons.OK, MessageBoxIcon.Error); }
             }

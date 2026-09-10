@@ -652,6 +652,8 @@ namespace ZedSnap
 
     internal sealed class ScrollCaptureForm : ScrollFloatingForm
     {
+        internal bool SavedToFile { get; private set; }
+
         internal static Action<ScrollFrame, StitchResult> FrameObserved { get; set; }
         internal static Action<string> StateObserved { get; set; }
         private ScrollTarget target;
@@ -1186,7 +1188,15 @@ namespace ZedSnap
             {
                 using (var image = stitcher.Render())
                 {
-                    if (request == 1) ScrollImageOutput.Save(this, image);
+                    if (request == 1)
+                    {
+                        if (ScrollImageOutput.Save(this, image))
+                        {
+                            SavedToFile = true;
+                            DialogResult = DialogResult.Cancel;
+                            Close();
+                        }
+                    }
                     else if (request == 2)
                     {
                         using (var dialog = new ScrollPreviewForm(image, Warning))
@@ -1246,21 +1256,23 @@ namespace ZedSnap
 
     internal static class ScrollImageOutput
     {
-        internal static void Save(Form owner, Bitmap image)
+        internal static bool Save(Form owner, Bitmap image)
         {
             using (var dialog = new SaveFileDialog())
             {
                 dialog.Filter = Strings.Get("ImageFilter");
                 dialog.DefaultExt = "png";
                 dialog.FileName = "ZedSnap_scroll_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".png";
-                if (dialog.ShowDialog(owner) != DialogResult.OK) return;
+                if (dialog.ShowDialog(owner) != DialogResult.OK) return false;
                 try
                 {
                     string extension = System.IO.Path.GetExtension(dialog.FileName);
                     image.Save(dialog.FileName, String.Equals(extension, ".jpg", StringComparison.OrdinalIgnoreCase) ||
                         String.Equals(extension, ".jpeg", StringComparison.OrdinalIgnoreCase) ? ImageFormat.Jpeg : ImageFormat.Png);
+                    return true;
                 }
                 catch (Exception error) { MessageBox.Show(owner, Strings.Error("SaveFailed", error), Strings.Get("Scroll")); }
+                return false;
             }
         }
 
