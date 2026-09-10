@@ -364,7 +364,7 @@ namespace ZedSnap
         }
     }
 
-    internal sealed class SettingButton : Button
+    internal class SettingButton : Button
     {
         internal bool Selected;
 
@@ -396,6 +396,38 @@ namespace ZedSnap
                 Selected ? Color.FromArgb(22, 129, 255) : ForeColor,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
                 TextFormatFlags.NoPadding);
+        }
+    }
+
+    internal sealed class MosaicModeButton : SettingButton
+    {
+        private readonly bool grayscale;
+        private static readonly Color[] Tiles =
+        {
+            Color.FromArgb(239, 68, 68), Color.FromArgb(251, 191, 36), Color.FromArgb(34, 197, 94),
+            Color.FromArgb(59, 130, 246), Color.FromArgb(168, 85, 247), Color.FromArgb(249, 115, 22),
+            Color.FromArgb(6, 182, 212), Color.FromArgb(236, 72, 153), Color.FromArgb(132, 204, 22)
+        };
+        private static readonly int[] GrayTiles = { 32, 224, 96, 160, 64, 248, 208, 128, 16 };
+
+        internal MosaicModeButton(bool grayscale) : base(String.Empty)
+        {
+            this.grayscale = grayscale;
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            var left = (Width - 18) / 2;
+            var top = (Height - 18) / 2;
+            for (var index = 0; index < Tiles.Length; index++)
+            {
+                var gray = GrayTiles[index];
+                var color = grayscale ? Color.FromArgb(gray, gray, gray) : Tiles[index];
+                using (var brush = new SolidBrush(color))
+                    e.Graphics.FillRectangle(brush, left + index % 3 * 6,
+                        top + index / 3 * 6, 5, 5);
+            }
         }
     }
 
@@ -524,6 +556,7 @@ namespace ZedSnap
     {
         internal Rectangle Bounds;
         internal int BlockSize = 10;
+        internal bool Grayscale;
 
         internal override void Draw(Graphics graphics, Bitmap desktop)
         {
@@ -535,7 +568,13 @@ namespace ZedSnap
                 {
                     var sampleX = Math.Min(x + block / 2, desktop.Width - 1);
                     var sampleY = Math.Min(y + block / 2, desktop.Height - 1);
-                    using (var brush = new SolidBrush(desktop.GetPixel(sampleX, sampleY)))
+                    var color = desktop.GetPixel(sampleX, sampleY);
+                    if (Grayscale)
+                    {
+                        var gray = (299 * color.R + 587 * color.G + 114 * color.B + 500) / 1000;
+                        color = Color.FromArgb(color.A, gray, gray, gray);
+                    }
+                    using (var brush = new SolidBrush(color))
                     {
                         graphics.FillRectangle(brush, x, y,
                             Math.Min(block, clipped.Right - x),
@@ -739,6 +778,7 @@ namespace ZedSnap
         private int textFontSize = 16;
         private bool textBold = true;
         private int mosaicBlockSize = 10;
+        private bool mosaicGrayscale;
         private int stepDiameter = 30;
         private string watermarkText;
         private int watermarkFontSize = 18;
@@ -909,6 +949,9 @@ namespace ZedSnap
             }
             else if (activeTool == Tool.Mosaic)
             {
+                AddMosaicModeChoice("MosaicColor", false);
+                AddMosaicModeChoice("MosaicBlackWhite", true);
+                optionsToolbar.Controls.Add(new ToolbarSeparator());
                 AddIntegerChoices(new[] { 6, 10, 16 }, mosaicBlockSize, "MosaicSize",
                     delegate(int value) { mosaicBlockSize = value; });
             }
@@ -949,6 +992,21 @@ namespace ZedSnap
             PositionOptionsToolbar();
             optionsToolbar.BringToFront();
             Invalidate();
+        }
+
+        private void AddMosaicModeChoice(string key, bool grayscale)
+        {
+            var label = Strings.Get(key);
+            var button = new MosaicModeButton(grayscale);
+            button.AccessibleName = label;
+            button.Selected = mosaicGrayscale == grayscale;
+            button.Click += delegate
+            {
+                mosaicGrayscale = grayscale;
+                ShowOptionsForTool();
+            };
+            toolTip.SetToolTip(button, label);
+            optionsToolbar.Controls.Add(button);
         }
 
         private void AddShapeOptions()
@@ -1244,7 +1302,8 @@ namespace ZedSnap
                 drawing = new MosaicAnnotation
                 {
                     Bounds = new Rectangle(e.Location, Size.Empty),
-                    BlockSize = mosaicBlockSize
+                    BlockSize = mosaicBlockSize,
+                    Grayscale = mosaicGrayscale
                 };
             }
             else if (activeTool == Tool.Text)

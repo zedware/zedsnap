@@ -66,4 +66,6 @@
   <data name="ImageDimensions" xml:space="preserve"><value>{0} × {1}</value></data>
   <data name="ScrollPreviewTitle" xml:space="preserve"><value>滚动截图预览 — {0} × {1}</value></data>
   <data name="ShapeTooltip" xml:space="preserve"><value>{0}：{1}</value></data>
+  <data name="MosaicColor" xml:space="preserve"><value>彩色</value></data>
+  <data name="MosaicBlackWhite" xml:space="preserve"><value>黑白</value></data>
 </root>

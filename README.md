@@ -8,6 +8,9 @@ The application is intentionally offline and has no runtime package dependency. 
 targets x86 .NET Framework 4 and Windows 7 SP1 through Windows 11. The x86 binary
 also runs under WoW64 on 64-bit Windows.
 
+The Mosaic tool offers Color (default) and Black & white (grayscale) modes beside
+the block-size controls. Each drawn mosaic keeps its chosen mode.
+
 ## Build
 
 Run from Windows PowerShell:

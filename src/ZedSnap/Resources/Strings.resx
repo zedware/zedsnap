@@ -66,4 +66,6 @@
   <data name="ImageDimensions" xml:space="preserve"><value>{0} × {1}</value></data>
   <data name="ScrollPreviewTitle" xml:space="preserve"><value>Scrolling capture preview — {0} × {1}</value></data>
   <data name="ShapeTooltip" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="MosaicColor" xml:space="preserve"><value>Color</value></data>
+  <data name="MosaicBlackWhite" xml:space="preserve"><value>Black &amp; white</value></data>
 </root>
