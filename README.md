@@ -58,3 +58,12 @@ ZedSnap limits stitched images to 24 million pixels, 30,000 rows, and 512 accept
 segments. Uncertain joins are rejected instead of being silently merged.
 
 See `THIRD_PARTY_NOTICES.md` for attribution of icon geometry.
+
+## OCR handoff
+
+An embedding app can pass `--ocr-output=<absolute PNG path>` to enable the OCR
+action on the selection toolbar. The helper writes the rendered selection with
+create-new semantics and exits with code 3. The caller owns file cleanup and OCR
+processing. No clipboard image is written. Without this argument the OCR button
+is disabled. Ktalk passes it only on Windows 10/11 and uses its configured OCR
+engine. Code 0 remains clipboard capture; code 1 remains cancellation/save-only.

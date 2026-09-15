@@ -44,6 +44,7 @@ namespace ZedSnap
         Watermark,
         Scroll,
         Preview,
+        Ocr,
         Undo,
         Save,
         Done,
@@ -230,6 +231,15 @@ namespace ZedSnap
                         graphics.DrawLines(pen, new[] { new Point(10, 5), new Point(4, 5), new Point(4, 20), new Point(19, 20), new Point(19, 14) });
                         graphics.DrawLines(pen, new[] { new Point(14, 3), new Point(21, 3), new Point(21, 10) });
                         graphics.DrawLine(pen, 21, 3, 10, 14);
+                        break;
+                    case ToolbarIcon.Ocr:
+                        graphics.DrawLines(pen, new[] { new Point(3,8), new Point(3,4), new Point(4,3), new Point(8,3) });
+                        graphics.DrawLines(pen, new[] { new Point(16,3), new Point(20,3), new Point(21,4), new Point(21,8) });
+                        graphics.DrawLines(pen, new[] { new Point(21,16), new Point(21,20), new Point(20,21), new Point(16,21) });
+                        graphics.DrawLines(pen, new[] { new Point(8,21), new Point(4,21), new Point(3,20), new Point(3,16) });
+                        graphics.DrawLines(pen, new[] { new Point(8,9), new Point(8,8), new Point(16,8), new Point(16,9) });
+                        graphics.DrawLine(pen,12,8,12,17);
+                        graphics.DrawLine(pen,10,17,14,17);
                         break;
                     case ToolbarIcon.Save:
                         graphics.DrawLine(pen, 12, 4, 12, 16);
@@ -788,6 +798,8 @@ namespace ZedSnap
         [DllImport("user32.dll")]
         private static extern bool SetProcessDPIAware();
 
+        internal static string OcrOutputPath;
+
         internal ScreenToolForm(string defaultWatermark)
         {
             SetProcessDPIAware();
@@ -836,6 +848,7 @@ namespace ZedSnap
                     Invalidate();
                 }
             });
+            AddActionButton("Ocr", ToolbarIcon.Ocr, OcrSelection).Enabled = !String.IsNullOrEmpty(OcrOutputPath);
             AddActionButton("Save", ToolbarIcon.Save, SaveSelection);
             toolbar.Controls.Add(new ToolbarSeparator());
             AddActionButton("Cancel", ToolbarIcon.Cancel, CancelCapture);
@@ -1813,6 +1826,23 @@ namespace ZedSnap
             return result;
         }
 
+        private void OcrSelection()
+        {
+            CommitTextEditor();
+            if (selection.IsEmpty || String.IsNullOrEmpty(OcrOutputPath)) return;
+            try
+            {
+                using (var image = RenderSelection())
+                using (var output = new FileStream(OcrOutputPath, FileMode.CreateNew, FileAccess.Write))
+                    image.Save(output, System.Drawing.Imaging.ImageFormat.Png);
+                completed = true;
+                // OCR has its own handoff; never paste the previous clipboard image.
+                Environment.ExitCode = 3;
+                Close();
+            }
+            catch (Exception error) { MessageBox.Show(this, Strings.Error("SaveFailed", error), Strings.Get("AppTitle"), MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        }
+
         private void SaveSelection()
         {
             CommitTextEditor();
@@ -1919,6 +1949,10 @@ namespace ZedSnap
                 if (arg == "--self-test")
                 {
                     selfTest = true;
+                }
+                else if (arg.StartsWith("--ocr-output=", StringComparison.OrdinalIgnoreCase))
+                {
+                    ScreenToolForm.OcrOutputPath = Path.GetFullPath(arg.Substring("--ocr-output=".Length));
                 }
                 else if (arg == "--route-targets")
                 {

@@ -68,4 +68,5 @@
   <data name="ShapeTooltip" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="MosaicColor" xml:space="preserve"><value>Color</value></data>
   <data name="MosaicBlackWhite" xml:space="preserve"><value>Black &amp; white</value></data>
+  <data name="Ocr" xml:space="preserve"><value>Extract text (OCR)</value></data>
 </root>

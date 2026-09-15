@@ -68,4 +68,5 @@
   <data name="ShapeTooltip" xml:space="preserve"><value>{0}：{1}</value></data>
   <data name="MosaicColor" xml:space="preserve"><value>彩色</value></data>
   <data name="MosaicBlackWhite" xml:space="preserve"><value>黑白</value></data>
+  <data name="Ocr" xml:space="preserve"><value>提取文字（OCR）</value></data>
 </root>
