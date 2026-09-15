@@ -29,7 +29,9 @@ internal static class OcrTests {
                     ocr.DrawToBitmap(image,new Rectangle(Point.Empty,image.Size));
                     image.Save(args[1]);
                 }
-                type.GetMethod("OcrSelection",flags).Invoke(form,null);
+                type.GetField("InitialCaptureMode",BindingFlags.Static|BindingFlags.NonPublic).SetValue(null,"ocr");
+                type.GetMethod("StartInitialCaptureMode",flags).Invoke(form,null);
+                if((string)type.GetField("InitialCaptureMode",BindingFlags.Static|BindingFlags.NonPublic).GetValue(null)!="screenshot")throw new Exception("Initial mode must reset after selection");
                 if(Environment.ExitCode!=3)throw new Exception("OCR must use dedicated exit status 3");
                 using(var image=new Bitmap(output)){
                     if(image.Width!=70 || image.Height!=40)throw new Exception("Wrong selection dimensions");

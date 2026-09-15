@@ -799,6 +799,7 @@ namespace ZedSnap
         private static extern bool SetProcessDPIAware();
 
         internal static string OcrOutputPath;
+        internal static string InitialCaptureMode = "screenshot";
 
         internal ScreenToolForm(string defaultWatermark)
         {
@@ -1422,6 +1423,8 @@ namespace ZedSnap
                 toolbar.Visible = true;
                 ShowOptionsForTool();
                 Invalidate();
+                if (completedMode == SelectionDragMode.New && InitialCaptureMode != "screenshot")
+                    BeginInvoke(new MethodInvoker(StartInitialCaptureMode));
                 return;
             }
             if (drawing != null)
@@ -1772,6 +1775,14 @@ namespace ZedSnap
             optionsToolbar.BringToFront();
         }
 
+        private void StartInitialCaptureMode()
+        {
+            var mode = InitialCaptureMode;
+            InitialCaptureMode = "screenshot";
+            if (mode == "ocr") OcrSelection();
+            else if (mode == "scroll") StartScrollingCapture();
+        }
+
         private void StartScrollingCapture()
         {
             CommitTextEditor();
@@ -1953,6 +1964,12 @@ namespace ZedSnap
                 else if (arg.StartsWith("--ocr-output=", StringComparison.OrdinalIgnoreCase))
                 {
                     ScreenToolForm.OcrOutputPath = Path.GetFullPath(arg.Substring("--ocr-output=".Length));
+                }
+                else if (arg.StartsWith("--capture-mode=", StringComparison.OrdinalIgnoreCase))
+                {
+                    var mode = arg.Substring("--capture-mode=".Length);
+                    if (mode == "screenshot" || mode == "ocr" || mode == "scroll")
+                        ScreenToolForm.InitialCaptureMode = mode;
                 }
                 else if (arg == "--route-targets")
                 {

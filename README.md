@@ -67,3 +67,8 @@ create-new semantics and exits with code 3. The caller owns file cleanup and OCR
 processing. No clipboard image is written. Without this argument the OCR button
 is disabled. Ktalk passes it only on Windows 10/11 and uses its configured OCR
 engine. Code 0 remains clipboard capture; code 1 remains cancellation/save-only.
+
+An embedding app can pass `--capture-mode=ocr` or `--capture-mode=scroll`
+to start that action immediately after a new region is selected. The default
+`--capture-mode=screenshot` leaves the selection toolbar open. OCR still
+requires `--ocr-output`; omit `--route-targets` for manual OCR selection.
