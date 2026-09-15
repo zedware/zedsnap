@@ -17,4 +17,16 @@ $mosaicTests = Join-Path $PSScriptRoot 'artifacts\tests\MosaicTests.exe'
 if ($LASTEXITCODE -ne 0) { throw 'Mosaic test compilation failed.' }
 & $mosaicTests (Join-Path $PSScriptRoot 'artifacts\runtime\zedsnap.exe')
 if ($LASTEXITCODE -ne 0) { throw 'Mosaic rendering tests failed.' }
+$pinTests = Join-Path $PSScriptRoot 'artifacts\tests\PinTests.exe'
+& $compiler /nologo /target:exe /platform:x86 /reference:System.Drawing.dll /reference:System.Windows.Forms.dll "/out:$pinTests" `
+    (Join-Path $PSScriptRoot 'tests\PinTests.cs')
+if ($LASTEXITCODE -ne 0) { throw 'Pin test compilation failed.' }
+& $pinTests (Join-Path $PSScriptRoot 'artifacts\runtime\zedsnap.exe')
+if ($LASTEXITCODE -ne 0) { throw 'Pin window tests failed.' }
+$pinProcessTests = Join-Path $PSScriptRoot 'artifacts\tests\PinProcessTests.exe'
+& $compiler /nologo /target:exe /platform:x86 /reference:System.Drawing.dll /reference:System.Windows.Forms.dll "/out:$pinProcessTests" `
+    (Join-Path $PSScriptRoot 'tests\PinProcessTests.cs')
+if ($LASTEXITCODE -ne 0) { throw 'Pin process test compilation failed.' }
+& $pinProcessTests (Join-Path $PSScriptRoot 'artifacts\runtime\zedsnap.exe')
+if ($LASTEXITCODE -ne 0) { throw 'Pin process tests failed.' }
 Write-Host 'ZedSnap tests passed.'

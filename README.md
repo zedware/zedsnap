@@ -31,6 +31,18 @@ Use `--delay=<milliseconds>` to select a delay from 0 through 10000,
 initial watermark text. `--route-targets` enables Excel range routing before the
 normal capture UI.
 
+Click the pushpin button before Scroll to pin the selected screenshot, including
+annotations, above other windows. Pins open centered on Ktalk's monitor when launched
+from Ktalk, or the capture monitor when launched directly. They display at original
+pixel size without Windows DPI enlargement; large images initially fit within 60% of
+the available screen. Drag to move and use the mouse wheel to zoom. The close button
+appears only while hovering over the image.
+
+Right-click for Copy, Save as..., Close, Close all, and Restore original size.
+Copy and Save as... use the full-resolution image, regardless of zoom. Closing all
+targets ZedSnap pin windows only. Each pin is independent, so you can capture again
+while pins remain open. Pinning itself does not change the clipboard.
+
 Saving a normal or scrolling capture closes ZedSnap after the file is saved.
 Cancelling the save dialog or a save failure leaves the capture open.
 

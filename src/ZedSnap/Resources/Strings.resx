@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- String-only .NET resources. English is the neutral fallback; zh contains Simplified Chinese. -->
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
@@ -69,4 +69,11 @@
   <data name="MosaicColor" xml:space="preserve"><value>Color</value></data>
   <data name="MosaicBlackWhite" xml:space="preserve"><value>Black &amp; white</value></data>
   <data name="Ocr" xml:space="preserve"><value>Extract text (OCR)</value></data>
+  <data name="Pin" xml:space="preserve"><value>Pin screenshot</value></data>
+  <data name="ClosePin" xml:space="preserve"><value>Close pinned screenshot</value></data>
+  <data name="PinCopy" xml:space="preserve"><value>Copy</value></data>
+  <data name="PinSaveAs" xml:space="preserve"><value>Save as...</value></data>
+  <data name="PinClose" xml:space="preserve"><value>Close</value></data>
+  <data name="PinCloseAll" xml:space="preserve"><value>Close all</value></data>
+  <data name="PinOriginalSize" xml:space="preserve"><value>Restore original size</value></data>
 </root>

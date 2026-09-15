@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -44,6 +44,7 @@ namespace ZedSnap
         Watermark,
         Scroll,
         Preview,
+        Pin,
         Ocr,
         Undo,
         Save,
@@ -231,6 +232,12 @@ namespace ZedSnap
                         graphics.DrawLines(pen, new[] { new Point(10, 5), new Point(4, 5), new Point(4, 20), new Point(19, 20), new Point(19, 14) });
                         graphics.DrawLines(pen, new[] { new Point(14, 3), new Point(21, 3), new Point(21, 10) });
                         graphics.DrawLine(pen, 21, 3, 10, 14);
+                        break;
+                    case ToolbarIcon.Pin:
+                        graphics.DrawLines(pen, new[] { new Point(8, 3), new Point(16, 3),
+                            new Point(15, 11), new Point(19, 16), new Point(5, 16),
+                            new Point(9, 11), new Point(8, 3) });
+                        graphics.DrawLine(pen, 12, 16, 12, 23);
                         break;
                     case ToolbarIcon.Ocr:
                         graphics.DrawLines(pen, new[] { new Point(3,8), new Point(3,4), new Point(4,3), new Point(8,3) });
@@ -796,8 +803,9 @@ namespace ZedSnap
         private WatermarkAnnotation activeWatermark;
 
         [DllImport("user32.dll")]
-        private static extern bool SetProcessDPIAware();
+        internal static extern bool SetProcessDPIAware();
 
+        internal static IntPtr PinOwner;
         internal static string OcrOutputPath;
         internal static string InitialCaptureMode = "screenshot";
 
@@ -838,6 +846,7 @@ namespace ZedSnap
             AddToolButton("Text", Tool.Text, ToolbarIcon.Text);
             AddToolButton("Step", Tool.Step, ToolbarIcon.Step);
             AddToolButton("Watermark", Tool.Watermark, ToolbarIcon.Watermark);
+            AddActionButton("Pin", ToolbarIcon.Pin, PinSelection);
             AddActionButton("Scroll", ToolbarIcon.Scroll, StartScrollingCapture);
             toolbar.Controls.Add(new ToolbarSeparator());
             undoButton = AddActionButton("Undo", ToolbarIcon.Undo, delegate
@@ -1854,6 +1863,31 @@ namespace ZedSnap
             catch (Exception error) { MessageBox.Show(this, Strings.Error("SaveFailed", error), Strings.Get("AppTitle"), MessageBoxButtons.OK, MessageBoxIcon.Error); }
         }
 
+        private void PinSelection()
+        {
+            CommitTextEditor();
+            if (selection.IsEmpty) return;
+            var file = Path.Combine(Path.GetTempPath(), "ZedSnap-pin-" + Guid.NewGuid().ToString("N") + ".png");
+            try
+            {
+                using (var image = RenderSelection()) image.Save(file, System.Drawing.Imaging.ImageFormat.Png);
+                var location = PointToScreen(selection.Location);
+                var start = new System.Diagnostics.ProcessStartInfo(Application.ExecutablePath);
+                start.UseShellExecute = false;
+                start.Arguments = "--locale=" + System.Threading.Thread.CurrentThread.CurrentUICulture.Name + " --pin-image=\"" + file + "\" --pin-x=" + location.X + " --pin-y=" + location.Y + " --pin-owner=" + PinOwner.ToInt64();
+                using (var process = System.Diagnostics.Process.Start(start)) { }
+                completed = true;
+                Environment.ExitCode = 1;
+                Close();
+            }
+            catch (Exception error)
+            {
+                if (File.Exists(file)) File.Delete(file);
+                MessageBox.Show(this, Strings.Error("CaptureFailed", error), Strings.Get("Pin"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
         private void SaveSelection()
         {
             CommitTextEditor();
@@ -1945,11 +1979,210 @@ namespace ZedSnap
         }
     }
 
+    internal sealed class PinCloseButton : Button
+    {
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            e.Graphics.Clear(Color.White);
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            using (var pen = new Pen(Color.FromArgb(255, 77, 45), 2))
+            {
+                pen.StartCap = LineCap.Round;
+                pen.EndCap = LineCap.Round;
+                e.Graphics.DrawLine(pen, 5, 5, Width - 6, Height - 6);
+                e.Graphics.DrawLine(pen, Width - 6, 5, 5, Height - 6);
+            }
+        }
+    }
+
+    internal sealed class PinnedImageForm : Form
+    {
+        private readonly Bitmap image;
+        private Size displaySize;
+        private double displayScale;
+        private readonly Button closeButton;
+        private readonly System.Windows.Forms.Timer hoverTimer;
+        private const string PinWindowProperty = "ZedSnap.PinnedImage.Window.v1";
+        private delegate bool EnumWindowCallback(IntPtr window, IntPtr parameter);
+        [DllImport("user32.dll")] private static extern bool EnumWindows(EnumWindowCallback callback, IntPtr parameter);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern bool SetProp(IntPtr window, string name, IntPtr value);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr GetProp(IntPtr window, string name);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr RemoveProp(IntPtr window, string name);
+        [DllImport("user32.dll")] private static extern bool PostMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
+        private Point dragOrigin;
+        private Point windowOrigin;
+
+        internal PinnedImageForm(Bitmap source, Point location)
+        {
+            image = new Bitmap(source);
+            Text = Strings.Get("Pin");
+            AutoScaleMode = AutoScaleMode.None;
+            FormBorderStyle = FormBorderStyle.None;
+            StartPosition = FormStartPosition.Manual;
+            TopMost = true;
+            ShowInTaskbar = false;
+            DoubleBuffered = true;
+            var workArea = ScreenToolForm.PinOwner != IntPtr.Zero
+                ? Screen.FromHandle(ScreenToolForm.PinOwner).WorkingArea
+                : Screen.FromRectangle(new Rectangle(location, source.Size)).WorkingArea;
+            var scale = Math.Min(1.0, Math.Min((workArea.Width * 0.6 - 2) / image.Width,
+                (workArea.Height * 0.6 - 2) / image.Height));
+            SetImageScale(scale);
+            Location = new Point(workArea.Left + (workArea.Width - Width) / 2,
+                workArea.Top + (workArea.Height - Height) / 2);
+            closeButton = new PinCloseButton();
+            closeButton.AccessibleName = Strings.Get("ClosePin");
+            closeButton.Size = new Size(24, 24);
+            closeButton.Location = new Point(ClientSize.Width - 28, 4);
+            closeButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            closeButton.BackColor = Color.White;
+            closeButton.ForeColor = Color.FromArgb(255, 77, 45);
+            closeButton.FlatStyle = FlatStyle.Flat;
+            closeButton.FlatAppearance.BorderSize = 0;
+            closeButton.TabStop = false;
+            using (var circle = new GraphicsPath())
+            {
+                circle.AddEllipse(0, 0, 24, 24);
+                closeButton.Region = new Region(circle);
+            }
+            closeButton.Click += delegate { Close(); };
+            closeButton.Visible = false;
+            Controls.Add(closeButton);
+            ContextMenuStrip = new ContextMenuStrip();
+            ContextMenuStrip.Items.Add(Strings.Get("PinCopy"), null, delegate { CopyImage(); });
+            ContextMenuStrip.Items.Add(Strings.Get("PinSaveAs"), null, delegate { SaveImage(); });
+            ContextMenuStrip.Items.Add(Strings.Get("PinClose"), null, delegate { Close(); });
+            ContextMenuStrip.Items.Add(Strings.Get("PinCloseAll"), null, delegate { CloseAllPins(); });
+            ContextMenuStrip.Items.Add(Strings.Get("PinOriginalSize"), null, delegate { SetImageScale(1.0); });
+            hoverTimer = new System.Windows.Forms.Timer();
+            hoverTimer.Interval = 100;
+            hoverTimer.Tick += delegate { UpdateHover(Cursor.Position); };
+            hoverTimer.Start();
+        }
+
+        internal void UpdateHover(Point screenPoint)
+        {
+            closeButton.Visible = Visible && RectangleToScreen(ClientRectangle).Contains(screenPoint);
+        }
+
+        private void SetImageScale(double scale)
+        {
+            var center = new Point(Left + Width / 2, Top + Height / 2);
+            displayScale = scale;
+            displaySize = new Size(Math.Max(1, (int)Math.Round(image.Width * scale)),
+                Math.Max(1, (int)Math.Round(image.Height * scale)));
+            ClientSize = new Size(Math.Max(36, displaySize.Width + 2), Math.Max(36, displaySize.Height + 2));
+            Location = new Point(center.X - Width / 2, center.Y - Height / 2);
+            Invalidate();
+        }
+
+        protected override void OnMouseWheel(MouseEventArgs e)
+        {
+            SetImageScale(Math.Max(0.1, Math.Min(4.0, displayScale * Math.Pow(1.1, e.Delta / 120.0))));
+            base.OnMouseWheel(e);
+        }
+
+        private void CopyImage()
+        {
+            Exception lastError = null;
+            for (var attempt = 0; attempt < 5; attempt++)
+            {
+                try { Clipboard.SetImage(image); return; }
+                catch (Exception error) { lastError = error; Thread.Sleep(50); }
+            }
+            MessageBox.Show(this, Strings.Error("ClipboardUnavailable", lastError), Strings.Get("Pin"));
+        }
+
+        private void SaveImage()
+        {
+            using (var dialog = new SaveFileDialog())
+            {
+                dialog.Filter = "PNG (*.png)|*.png";
+                dialog.DefaultExt = "png";
+                dialog.FileName = "ZedSnap_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".png";
+                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                try { image.Save(dialog.FileName, System.Drawing.Imaging.ImageFormat.Png); }
+                catch (Exception error) { MessageBox.Show(this, Strings.Error("SaveFailed", error), Strings.Get("Pin")); }
+            }
+        }
+
+        internal static void CloseAllPins()
+        {
+            // Pins run in separate processes. Target only marked pin windows on this desktop.
+            EnumWindows(delegate(IntPtr window, IntPtr parameter)
+            {
+                if (GetProp(window, PinWindowProperty) != IntPtr.Zero)
+                    PostMessage(window, 0x0010, IntPtr.Zero, IntPtr.Zero);
+                return true;
+            }, IntPtr.Zero);
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            SetProp(Handle, PinWindowProperty, new IntPtr(1));
+        }
+
+        protected override void OnHandleDestroyed(EventArgs e)
+        {
+            RemoveProp(Handle, PinWindowProperty);
+            base.OnHandleDestroyed(e);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            e.Graphics.Clear(Color.White);
+            e.Graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            e.Graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
+            e.Graphics.DrawImage(image, new Rectangle(new Point(1, 1), displaySize),
+                new Rectangle(Point.Empty, image.Size), GraphicsUnit.Pixel);
+            using (var border = new Pen(Color.FromArgb(180, 175, 245)))
+                e.Graphics.DrawRectangle(border, 0, 0, ClientSize.Width - 1, ClientSize.Height - 1);
+            base.OnPaint(e);
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            if (e.Button != MouseButtons.Left) return;
+            dragOrigin = Cursor.Position;
+            windowOrigin = Location;
+            Capture = true;
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+            if (Capture && e.Button == MouseButtons.Left)
+                Location = new Point(windowOrigin.X + Cursor.Position.X - dragOrigin.X,
+                    windowOrigin.Y + Cursor.Position.Y - dragOrigin.Y);
+        }
+
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            Capture = false;
+            base.OnMouseUp(e);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                if (hoverTimer != null) hoverTimer.Dispose();
+                if (ContextMenuStrip != null) ContextMenuStrip.Dispose();
+                image.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+    }
+
     internal static class Program
     {
         [STAThread]
         private static int Main(string[] args)
         {
+            string pinImage = null;
+            int pinX = 0, pinY = 0;
             var selfTest = false;
             var routeTargets = false;
             var excelExportOnly = false;
@@ -1957,7 +2190,16 @@ namespace ZedSnap
             var defaultWatermark = "watermark";
             foreach (var arg in args)
             {
-                if (arg == "--self-test")
+                if (arg.StartsWith("--pin-image=")) pinImage = arg.Substring(12);
+                else if (arg.StartsWith("--pin-owner="))
+                {
+                    int owner;
+                    if (Int32.TryParse(arg.Substring("--pin-owner=".Length), out owner))
+                        ScreenToolForm.PinOwner = new IntPtr(owner);
+                }
+                else if (arg.StartsWith("--pin-x=")) Int32.TryParse(arg.Substring(8), out pinX);
+                else if (arg.StartsWith("--pin-y=")) Int32.TryParse(arg.Substring(8), out pinY);
+                else if (arg == "--self-test")
                 {
                     selfTest = true;
                 }
@@ -2057,8 +2299,22 @@ namespace ZedSnap
                 return 0;
             }
 
+            ScreenToolForm.SetProcessDPIAware();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            if (pinImage != null)
+            {
+                using (var source = new Bitmap(pinImage))
+                using (var pin = new PinnedImageForm(source, new Point(pinX, pinY)))
+                {
+                    source.Dispose();
+                    // Only remove temporary handoff images created by this tool.
+                    if (Path.GetDirectoryName(Path.GetFullPath(pinImage)) == Path.GetTempPath().TrimEnd(Path.DirectorySeparatorChar)
+                        && Path.GetFileName(pinImage).StartsWith("ZedSnap-pin-")) File.Delete(pinImage);
+                    Application.Run(pin);
+                }
+                return 1;
+            }
             if (captureDelay > 0)
             {
                 Thread.Sleep(captureDelay);
