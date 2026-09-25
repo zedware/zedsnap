@@ -48,6 +48,7 @@
   <data name="ScrollPartial" xml:space="preserve"><value>Not all content was captured. Review the image before copying or saving.</value></data>
   <data name="Undo" xml:space="preserve"><value>Undo (Ctrl+Z)</value></data>
   <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Forward" xml:space="preserve"><value>Send to a contact or group</value></data>
   <data name="Done" xml:space="preserve"><value>Done (Enter)</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel (Esc)</value></data>
   <data name="ImageFilter" xml:space="preserve"><value>PNG image (*.png)|*.png|JPEG image (*.jpg)|*.jpg</value></data>

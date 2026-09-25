@@ -48,6 +48,7 @@
   <data name="ScrollPartial" xml:space="preserve"><value>未捕获全部内容，请检查图片后再复制或保存。</value></data>
   <data name="Undo" xml:space="preserve"><value>撤销 (Ctrl+Z)</value></data>
   <data name="Save" xml:space="preserve"><value>保存</value></data>
+  <data name="Forward" xml:space="preserve"><value>发送给联系人或群聊</value></data>
   <data name="Done" xml:space="preserve"><value>完成 (Enter)</value></data>
   <data name="Cancel" xml:space="preserve"><value>取消 (Esc)</value></data>
   <data name="ImageFilter" xml:space="preserve"><value>PNG 图片 (*.png)|*.png|JPEG 图片 (*.jpg)|*.jpg</value></data>

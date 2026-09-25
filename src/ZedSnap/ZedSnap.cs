@@ -48,6 +48,7 @@ namespace ZedSnap
         Ocr,
         Undo,
         Save,
+        Forward,
         Done,
         Cancel
     }
@@ -257,6 +258,13 @@ namespace ZedSnap
                             new Point(5, 17), new Point(5, 20),
                             new Point(19, 20), new Point(19, 17)
                         });
+                        break;
+                    case ToolbarIcon.Forward:
+                        graphics.DrawLines(pen, new[] { new Point(13, 4), new Point(20, 4),
+                            new Point(20, 11) });
+                        graphics.DrawLine(pen, 20, 4, 10, 14);
+                        graphics.DrawLines(pen, new[] { new Point(18, 15), new Point(18, 20),
+                            new Point(4, 20), new Point(4, 6), new Point(9, 6) });
                         break;
                     case ToolbarIcon.Done:
                         graphics.DrawLine(pen, 5, 12, 10, 17);
@@ -807,6 +815,7 @@ namespace ZedSnap
 
         internal static IntPtr PinOwner;
         internal static string OcrOutputPath;
+        internal static bool EnableForward;
         internal static string InitialCaptureMode = "screenshot";
 
         internal ScreenToolForm(string defaultWatermark)
@@ -861,8 +870,9 @@ namespace ZedSnap
             AddActionButton("Ocr", ToolbarIcon.Ocr, OcrSelection).Enabled = !String.IsNullOrEmpty(OcrOutputPath);
             AddActionButton("Save", ToolbarIcon.Save, SaveSelection);
             toolbar.Controls.Add(new ToolbarSeparator());
+            if (EnableForward) AddActionButton("Forward", ToolbarIcon.Forward, ForwardSelection);
             AddActionButton("Cancel", ToolbarIcon.Cancel, CancelCapture);
-            AddActionButton("Done", ToolbarIcon.Done, CompleteSelection);
+            AddActionButton("Done", ToolbarIcon.Done, delegate { CompleteSelection(); });
             Controls.Add(toolbar);
 
             optionsToolbar = new ToolbarPanel();
@@ -1912,7 +1922,12 @@ namespace ZedSnap
             }
         }
 
-        private void CompleteSelection()
+        private void ForwardSelection()
+        {
+            CompleteSelection(4);
+        }
+
+        private void CompleteSelection(int exitCode = 0)
         {
             CommitTextEditor();
             if (selection.IsEmpty)
@@ -1928,7 +1943,7 @@ namespace ZedSnap
                     {
                         Clipboard.SetImage(image);
                         completed = true;
-                        Environment.ExitCode = 0;
+                        Environment.ExitCode = exitCode;
                         Close();
                         return;
                     }
@@ -2217,6 +2232,7 @@ namespace ZedSnap
                 {
                     routeTargets = true;
                 }
+                else if (arg == "--enable-forward") ScreenToolForm.EnableForward = true;
                 else if (arg == "--excel-export-only")
                 {
                     routeTargets = true;
