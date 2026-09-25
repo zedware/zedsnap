@@ -46,8 +46,10 @@ while pins remain open. Pinning itself does not change the clipboard.
 Saving a normal or scrolling capture closes ZedSnap after the file is saved.
 Cancelling the save dialog or a save failure leaves the capture open.
 
-Exit code `0` means an image was copied to the clipboard, `1` means the user
-cancelled or saved to a file without copying, and any other value indicates failure.
+Exit code `0` means an image was copied to the clipboard, and `1` means the user
+cancelled or saved to a file without copying. When launched with `--enable-forward`,
+the toolbar also shows a send button. It copies the image and exits with code `4`
+so the host application can open its recipient picker. Other values indicate failure.
 
 ## Test
 
