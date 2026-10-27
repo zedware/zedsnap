@@ -11,6 +11,11 @@ also runs under WoW64 on 64-bit Windows.
 The Mosaic tool offers Color (default) and Black & white (grayscale) modes beside
 the block-size controls. Each drawn mosaic keeps its chosen mode.
 
+Drag any selection edge or corner to resize the capture, including while an
+annotation tool is active. The border has an 8-pixel hit area on either side and
+shows the corresponding resize cursor. Resizing preserves annotations and the
+active tool; use Select to move the region or choose a new one.
+
 ## Build
 
 Run from Windows PowerShell:

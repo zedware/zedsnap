@@ -296,6 +296,8 @@ namespace ZedSnap
     {
         internal ToolbarPanel()
         {
+            // Do not inherit the capture form's edge-resize cursor.
+            Cursor = Cursors.Default;
             AutoSize = true;
             AutoSizeMode = AutoSizeMode.GrowAndShrink;
             FlowDirection = FlowDirection.LeftToRight;
@@ -1303,9 +1305,11 @@ namespace ZedSnap
                 return;
             }
 
-            if (activeTool == Tool.Select)
+            // Selection edges stay draggable while an annotation tool is active.
+            var mode = HitTestSelection(e.Location);
+            if (activeTool == Tool.Select ||
+                (mode != SelectionDragMode.None && mode != SelectionDragMode.Move))
             {
-                var mode = HitTestSelection(e.Location);
                 if (mode == SelectionDragMode.None)
                 {
                     mode = SelectionDragMode.New;
@@ -1383,9 +1387,12 @@ namespace ZedSnap
                 Invalidate();
                 return;
             }
-            if (activeTool == Tool.Select && !selection.IsEmpty)
+            if (drawing == null && !selection.IsEmpty)
             {
-                Cursor = CursorForMode(HitTestSelection(e.Location));
+                var mode = HitTestSelection(e.Location);
+                Cursor = activeTool == Tool.Select ||
+                    (mode != SelectionDragMode.None && mode != SelectionDragMode.Move)
+                    ? CursorForMode(mode) : Cursors.Default;
             }
             if (drawing is PenAnnotation)
             {
@@ -1460,6 +1467,7 @@ namespace ZedSnap
             CommitTextEditor();
             selecting = true;
             selectionDragMode = mode;
+            Cursor = CursorForMode(mode);
             dragStart = location;
             dragOriginalSelection = selection;
             if (mode == SelectionDragMode.New)
@@ -1532,11 +1540,16 @@ namespace ZedSnap
 
         private SelectionDragMode HitTestSelection(Point location)
         {
-            const int radius = 6;
-            var left = Math.Abs(location.X - selection.Left) <= radius;
-            var right = Math.Abs(location.X - selection.Right) <= radius;
-            var top = Math.Abs(location.Y - selection.Top) <= radius;
-            var bottom = Math.Abs(location.Y - selection.Bottom) <= radius;
+            const int radius = 8;
+            // Choose the nearest edge when the hit areas overlap on a small region.
+            var leftDistance = Math.Abs(location.X - selection.Left);
+            var rightDistance = Math.Abs(location.X - selection.Right);
+            var topDistance = Math.Abs(location.Y - selection.Top);
+            var bottomDistance = Math.Abs(location.Y - selection.Bottom);
+            var left = leftDistance <= radius && leftDistance <= rightDistance;
+            var right = rightDistance <= radius && rightDistance < leftDistance;
+            var top = topDistance <= radius && topDistance <= bottomDistance;
+            var bottom = bottomDistance <= radius && bottomDistance < topDistance;
             var withinX = location.X >= selection.Left - radius &&
                 location.X <= selection.Right + radius;
             var withinY = location.Y >= selection.Top - radius &&
