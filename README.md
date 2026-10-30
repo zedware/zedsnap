@@ -66,7 +66,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\test.ps1
 
 The suite checks localization fallback, adaptive scrolling, pixel-exact stitching,
 ambiguity rejection, capture limits, native scrollbar targeting and pointer
-parking, then builds and self-tests the executable. Interactive fixtures remain
+parking, then builds and self-tests the executable. Selection tests cover default
+movement, toolbar tool switching, replacement selections, edge/corner resizing,
+cursor feedback, annotation preservation, and desktop bounds. Interactive fixtures remain
 available through switches on `tests\screenshot-scroll.test.ps1`.
 
 ## Integration contract

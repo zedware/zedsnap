@@ -17,6 +17,11 @@ $selectionTests = Join-Path $PSScriptRoot 'artifacts\tests\SelectionResizeTests.
 if ($LASTEXITCODE -ne 0) { throw 'Selection resize test compilation failed.' }
 & $selectionTests (Join-Path $PSScriptRoot 'artifacts\runtime\zedsnap.exe')
 if ($LASTEXITCODE -ne 0) { throw 'Selection resize tests failed.' }
+$interactionTests = Join-Path $PSScriptRoot 'artifacts\tests\SelectionInteractionTests.exe'
+& $compiler /nologo /target:exe /platform:x86 /reference:System.Drawing.dll /reference:System.Windows.Forms.dll "/out:$interactionTests" (Join-Path $PSScriptRoot 'tests\SelectionInteractionTests.cs')
+if ($LASTEXITCODE -ne 0) { throw 'Selection interaction test compilation failed.' }
+& $interactionTests (Join-Path $PSScriptRoot 'artifacts\runtime\zedsnap.exe')
+if ($LASTEXITCODE -ne 0) { throw 'Selection interaction tests failed.' }
 $mosaicTests = Join-Path $PSScriptRoot 'artifacts\tests\MosaicTests.exe'
 & $compiler /nologo /target:exe /platform:x86 /reference:System.Drawing.dll "/out:$mosaicTests" `
     (Join-Path $PSScriptRoot 'tests\MosaicTests.cs')
