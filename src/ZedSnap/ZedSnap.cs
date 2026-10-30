@@ -1440,8 +1440,8 @@ namespace ZedSnap
                 if (completedMode == SelectionDragMode.New)
                 {
                     dragOriginalAnnotations = null;
-                    activeTool = Tool.Rectangle;
-                    Cursor = Cursors.Default;
+                    activeTool = Tool.Select;
+                    Cursor = CursorForMode(HitTestSelection(e.Location));
                 }
                 UpdateWatermarkStyle();
                 UpdateSelectedTool();

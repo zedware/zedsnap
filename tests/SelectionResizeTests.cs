@@ -32,7 +32,25 @@ class SelectionResizeTests
             Mouse(form, "OnMouseDown", original.Location);
             Mouse(form, "OnMouseMove", new Point(original.Right, original.Bottom));
             Mouse(form, "OnMouseUp", new Point(original.Right, original.Bottom));
-            Check(Field("activeTool").GetValue(form).ToString() == "Rectangle", "Exercise the default annotation mode after selection");
+            Check(Field("activeTool").GetValue(form).ToString() == "Select", "New selections default to movement");
+            Mouse(form, "OnMouseMove", new Point(350, 350));
+            Check(form.Cursor == Cursors.SizeAll, "Selection interior shows four-way move cursor");
+            Mouse(form, "OnMouseDown", new Point(350, 350));
+            Check(Field("selectionDragMode").GetValue(form).ToString() == "Move", "Interior drag moves by default");
+            Mouse(form, "OnMouseMove", new Point(370, 380));
+            Check(form.Cursor == Cursors.SizeAll, "Move cursor remains during drag");
+            Mouse(form, "OnMouseUp", new Point(370, 380));
+            Check(Selection(form) == new Rectangle(220, 230, 400, 300), "Default drag moves without resizing");
+            Check(((IList)Field("annotations").GetValue(form)).Count == 0, "Default drag does not draw");
+            Check(!form.Capture && !(bool)Field("selecting").GetValue(form), "Move releases capture");
+
+            Mouse(form, "OnMouseDown", new Point(370, 380));
+            Mouse(form, "OnMouseMove", new Point(-2000, -2000));
+            Check(Selection(form) == new Rectangle(0, 0, 400, 300), "Move clamps at top-left");
+            Mouse(form, "OnMouseMove", new Point(3000, 3000));
+            Mouse(form, "OnMouseUp", new Point(3000, 3000));
+            Check(Selection(form) == new Rectangle(800, 600, 400, 300), "Move clamps at bottom-right");
+            Field("selection").SetValue(form, original);
 
             // Include points just inside/outside the border, away from visible handles.
             var starts = new[] { new Point(192, 330), new Point(608, 330),
@@ -96,6 +114,8 @@ class SelectionResizeTests
             Mouse(form, "OnMouseMove", new Point(370, 380));
             Mouse(form, "OnMouseUp", new Point(370, 380));
             Check(Selection(form).Location == new Point(220, 230), "Select tool still moves region");
+            Check((Point)annotation.GetType().GetField("Start", Flags).GetValue(annotation) == new Point(320, 330),
+                "Moving selection translates existing annotations");
 
             Field("selection").SetValue(form, new Rectangle(200, 200, 4, 4));
             var hitTest = type.GetMethod("HitTestSelection", Flags);
