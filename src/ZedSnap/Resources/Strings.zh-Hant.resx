@@ -1,0 +1,96 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Select" xml:space="preserve"><value>重新選取範圍</value></data>
+  <data name="Shape" xml:space="preserve"><value>形狀</value></data>
+  <data name="StraightRectangle" xml:space="preserve"><value>直角矩形</value></data>
+  <data name="RoundedRectangle" xml:space="preserve"><value>圓角矩形</value></data>
+  <data name="Circle" xml:space="preserve"><value>正圓形</value></data>
+  <data name="Oval" xml:space="preserve"><value>橢圓形</value></data>
+  <data name="Arrow" xml:space="preserve"><value>箭頭</value></data>
+  <data name="Pen" xml:space="preserve"><value>畫筆</value></data>
+  <data name="Text" xml:space="preserve"><value>文字</value></data>
+  <data name="Mosaic" xml:space="preserve"><value>馬賽克</value></data>
+  <data name="Step" xml:space="preserve"><value>步驟編號</value></data>
+  <data name="Watermark" xml:space="preserve"><value>浮水印</value></data>
+  <data name="WatermarkText" xml:space="preserve"><value>浮水印文字</value></data>
+  <data name="Scroll" xml:space="preserve"><value>捲動擷取</value></data>
+  <data name="ScrollArm" xml:space="preserve"><value>按一下選取範圍內的內容，即可開始捲動擷取</value></data>
+  <data name="ScrollArmed" xml:space="preserve"><value>按一下選取範圍</value></data>
+  <data name="ScrollStart" xml:space="preserve"><value>開始捲動</value></data>
+  <data name="ScrollContinue" xml:space="preserve"><value>繼續捲動</value></data>
+  <data name="ScrollPause" xml:space="preserve"><value>暫停捲動</value></data>
+  <data name="ScrollSelected" xml:space="preserve"><value>準備就緒。按空白鍵開始或暫停，按 Enter 完成，按 Esc 返回。</value></data>
+  <data name="ScrollEnd" xml:space="preserve"><value>已捲動到底部。您可以儲存影像或完成擷取。</value></data>
+  <data name="ScrollBottom" xml:space="preserve"><value>正在擷取選取範圍下方剩餘的內容…</value></data>
+  <data name="ScrollStopped" xml:space="preserve"><value>已暫停。您可以儲存影像、完成擷取或繼續捲動。</value></data>
+  <data name="ScrollNoMovement" xml:space="preserve"><value>未偵測到捲動。請選擇可捲動的區域，或手動捲動後再繼續。</value></data>
+  <data name="ScrollSendFailed" xml:space="preserve"><value>無法捲動此視窗。視窗可能正以系統管理員身分執行，或已停止回應。</value></data>
+  <data name="ScrollRunning" xml:space="preserve"><value>正在自動擷取 · 按空白鍵暫停</value></data>
+  <data name="ScrollCalibrating" xml:space="preserve"><value>正在測量捲動距離 · 按空白鍵暫停</value></data>
+  <data name="ScrollPreviewAction" xml:space="preserve"><value>開啟預覽</value></data>
+  <data name="ScrollAnnotations" xml:space="preserve"><value>捲動擷取不會包含目前的標註。要繼續嗎？</value></data>
+  <data name="ScrollSmall" xml:space="preserve"><value>請選取寬至少 80 像素、高至少 100 像素的範圍。</value></data>
+  <data name="ScrollReady" xml:space="preserve"><value>請緩慢向下捲動，每次捲動後稍候片刻</value></data>
+  <data name="ScrollWaiting" xml:space="preserve"><value>正在等候頁面穩定…</value></data>
+  <data name="ScrollPaused" xml:space="preserve"><value>已暫停。請返回原來的視窗並還原捲動位置。</value></data>
+  <data name="ScrollMismatch" xml:space="preserve"><value>無法拼接影像。請捲回上次擷取的位置，再以較小的幅度捲動。若兩次擷取的內容仍未重疊，請增加選取範圍的高度。</value></data>
+  <data name="ScrollLimit" xml:space="preserve"><value>已達影像大小上限。預覽僅顯示已擷取的部分。</value></data>
+  <data name="ScrollHotkey" xml:space="preserve"><value>無法使用空白鍵、Enter 或 Esc 快速鍵。請關閉其他擷取工具後再試一次。</value></data>
+  <data name="ScrollTarget" xml:space="preserve"><value>請在同一個可見視窗內選取可捲動的內容。</value></data>
+  <data name="ScrollFinish" xml:space="preserve"><value>預覽 (Enter)</value></data>
+  <data name="ScrollBack" xml:space="preserve"><value>返回 (Esc)</value></data>
+  <data name="ScrollPreview" xml:space="preserve"><value>捲動擷取預覽</value></data>
+  <data name="ScrollPartial" xml:space="preserve"><value>部分內容未能擷取。複製或儲存前，請先檢查影像。</value></data>
+  <data name="Undo" xml:space="preserve"><value>復原 (Ctrl+Z)</value></data>
+  <data name="Save" xml:space="preserve"><value>儲存</value></data>
+  <data name="Forward" xml:space="preserve"><value>傳送給聯絡人或群組</value></data>
+  <data name="Done" xml:space="preserve"><value>完成 (Enter)</value></data>
+  <data name="Cancel" xml:space="preserve"><value>取消 (Esc)</value></data>
+  <data name="ImageFilter" xml:space="preserve"><value>PNG 影像 (*.png)|*.png|JPEG 影像 (*.jpg)|*.jpg</value></data>
+  <data name="ClipboardUnavailable" xml:space="preserve"><value>目前無法使用剪貼簿。</value></data>
+  <data name="Color" xml:space="preserve"><value>色彩</value></data>
+  <data name="Thickness" xml:space="preserve"><value>線條粗細</value></data>
+  <data name="FontSize" xml:space="preserve"><value>字型大小</value></data>
+  <data name="Bold" xml:space="preserve"><value>粗體</value></data>
+  <data name="MosaicSize" xml:space="preserve"><value>馬賽克大小</value></data>
+  <data name="StepSize" xml:space="preserve"><value>編號標記大小</value></data>
+  <data name="AppTitle" xml:space="preserve"><value>ZedSnap 螢幕擷取工具</value></data>
+  <data name="InvalidScrollBounds" xml:space="preserve"><value>捲動擷取範圍無效。</value></data>
+  <data name="NoCapturedFrames" xml:space="preserve"><value>尚未擷取任何影像。</value></data>
+  <data name="CaptureFailed" xml:space="preserve"><value>擷取失敗。</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>無法儲存影像。</value></data>
+  <data name="ImageDimensions" xml:space="preserve"><value>{0} × {1}</value></data>
+  <data name="ScrollPreviewTitle" xml:space="preserve"><value>捲動擷取預覽 — {0} × {1}</value></data>
+  <data name="ShapeTooltip" xml:space="preserve"><value>{0}：{1}</value></data>
+  <data name="MosaicColor" xml:space="preserve"><value>彩色</value></data>
+  <data name="MosaicBlackWhite" xml:space="preserve"><value>黑白</value></data>
+  <data name="Ocr" xml:space="preserve"><value>擷取文字（OCR）</value></data>
+  <data name="Pin" xml:space="preserve"><value>釘選螢幕擷取畫面</value></data>
+  <data name="ClosePin" xml:space="preserve"><value>關閉已釘選的影像</value></data>
+  <data name="PinCopy" xml:space="preserve"><value>複製</value></data>
+  <data name="PinSaveAs" xml:space="preserve"><value>另存新檔…</value></data>
+  <data name="PinClose" xml:space="preserve"><value>關閉</value></data>
+  <data name="PinCloseAll" xml:space="preserve"><value>全部關閉</value></data>
+  <data name="PinOriginalSize" xml:space="preserve"><value>還原原始大小</value></data>
+  <data name="TrayCapture" xml:space="preserve"><value>擷取區域</value></data>
+  <data name="TrayPaste" xml:space="preserve"><value>釘選剪貼簿影像</value></data>
+  <data name="TrayKeys" xml:space="preserve"><value>快速鍵設定…</value></data>
+  <data name="TrayOpen" xml:space="preserve"><value>開啟 ZedSnap</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>結束</value></data>
+  <data name="TrayUnavailable" xml:space="preserve"><value>無法使用快速鍵（{0}）。請選擇其他按鍵組合，或在占用該快速鍵的應用程式中解除設定。</value></data>
+  <data name="TrayRecord" xml:space="preserve"><value>請選取輸入欄位，再按下要使用的快速鍵。可使用功能鍵、Print Screen，或將 Ctrl、Alt、Shift 與英文字母或數字組合使用。</value></data>
+  <data name="TrayDuplicate" xml:space="preserve"><value>請為兩個動作設定不同的快速鍵。</value></data>
+  <data name="TrayNoImage" xml:space="preserve"><value>請先將影像複製到剪貼簿。</value></data>
+  <data name="TrayLanguage" xml:space="preserve"><value>語言</value></data>
+  <data name="TraySystemLanguage" xml:space="preserve"><value>使用系統預設值</value></data>
+  <data name="ScrollSelectedHint" xml:space="preserve"><value>空白鍵 開始或暫停 · Enter 完成 · Esc 返回</value></data>
+  <data name="ScrollMismatchHint" xml:space="preserve"><value>請捲回上次擷取的位置後再試一次。</value></data>
+  <data name="ScrollNoMovementHint" xml:space="preserve"><value>請手動捲動後再繼續。</value></data>
+  <data name="ScrollHotkeyHint" xml:space="preserve"><value>無法使用快速鍵，請關閉其他擷取工具。</value></data>
+  <data name="ScrollLimitHint" xml:space="preserve"><value>已達大小上限，可預覽已擷取的部分。</value></data>
+  <data name="ScrollSendFailedHint" xml:space="preserve"><value>無法捲動此視窗。</value></data>
+</root>

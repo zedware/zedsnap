@@ -13,7 +13,7 @@ $outputRoot = [IO.Path]::GetFullPath($OutputDirectory)
 New-Item -ItemType Directory -Path $intermediate -Force | Out-Null
 $baseName = 'ZedSnap.Resources.Strings'
 $sourceRoot = Join-Path $PSScriptRoot 'Resources'
-foreach ($requiredSource in @('Strings.resx', 'Strings.zh.resx', 'Strings.ja.resx')) {
+foreach ($requiredSource in @('Strings.resx', 'Strings.zh.resx', 'Strings.zh-Hant.resx', 'Strings.ja.resx')) {
     if (-not (Test-Path -LiteralPath (Join-Path $sourceRoot $requiredSource) -PathType Leaf)) {
         throw "Required UI resource source is missing: $requiredSource"
     }

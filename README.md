@@ -24,11 +24,12 @@ Outputs are written to `artifacts\runtime`:
 - `zedsnap.exe`
 - `zedsnap.exe.config`
 - `zh\zedsnap.resources.dll`
+- `zh-Hant\zedsnap.resources.dll`
 - `ja\zedsnap.resources.dll`
 
 Double-click `zedsnap.exe` to open the standalone window. Minimize or close it to keep ZedSnap in the notification area. Double-click the tray icon to reopen the window, or choose **Exit** from its menu.
 
-Right-click the tray icon and choose **Language** to follow Windows or switch to English, Simplified Chinese, or Japanese. The choice takes effect immediately and is remembered across launches.
+Right-click the tray icon and choose **Language** to follow Windows or switch to English, Simplified Chinese, Traditional Chinese, or Japanese. The choice takes effect immediately and is remembered across launches.
 
 Press **F1** to capture a region and **F3** to pin a clipboard image. Choose **Keyboard shortcuts…** to record your own shortcuts. Windows reserves each global shortcut for one application at a time. Changes are saved for your Windows user.
 

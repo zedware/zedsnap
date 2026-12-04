@@ -23,12 +23,18 @@ internal static class ScreenshotLocalizationTests
                 Console.WriteLine("PASS: missing satellite English fallback");
                 return 0;
             }
-            foreach (string locale in new[] { "zh", "zh-CN", "zh_CN", "ZH-cn", "zh-Hans", "zh-SG", "zh-TW" })
+            foreach (string locale in new[] { "zh", "zh-CN", "zh_CN", "ZH-cn", "zh-Hans", "zh-SG" })
             {
                 Strings.SetLocale(locale);
                 Check(Strings.Get("Save") == "保存", "Chinese parent resource: " + locale);
                 Check(Strings.Get("AppTitle") == "ZedSnap 截图工具", "Chinese title: " + locale);
                 Check(Strings.Get("NoCapturedFrames") == "尚未捕获任何图像。", "translated app errors: " + locale);
+            }
+            foreach (string locale in new[] { "zh-Hant", "zh-HK", "zh-MO", "zh_TW", "zh-TW" })
+            {
+                Strings.SetLocale(locale);
+                Check(Strings.Get("Save") == "儲存", "Traditional Chinese save: " + locale);
+                Check(Strings.Get("TrayKeys") == "快速鍵設定…", "Traditional Chinese shortcuts: " + locale);
             }
             Check(Thread.CurrentThread.CurrentUICulture.Name == "zh-TW", "preserve requested UI culture, not a custom language switch");
             foreach (string locale in new[] { "ja", "ja-JP", "ja_JP" })
@@ -58,6 +64,8 @@ internal static class ScreenshotLocalizationTests
             Check(chinese != null, "satellite loads without using neutral fallback");
             var japanese = manager.GetResourceSet(CultureInfo.GetCultureInfo("ja"), true, false);
             Check(japanese != null, "Japanese satellite loads directly");
+            var traditional = manager.GetResourceSet(CultureInfo.GetCultureInfo("zh-Hant"), true, false);
+            Check(traditional != null, "Traditional Chinese satellite loads directly");
             int count = 0;
             foreach (DictionaryEntry entry in english)
             {
@@ -66,11 +74,12 @@ internal static class ScreenshotLocalizationTests
                 String.Format(CultureInfo.InvariantCulture, (string)entry.Value, "a", "b", "c");
                 String.Format(CultureInfo.InvariantCulture, chinese.GetString(key), "a", "b", "c");
                 Check(!String.IsNullOrWhiteSpace(japanese.GetString(key)), "missing Japanese resource: " + key);
+                Check(!String.IsNullOrWhiteSpace(traditional.GetString(key)), "missing Traditional Chinese resource: " + key);
                 count++;
             }
             foreach (DictionaryEntry entry in chinese)
                 Check(english.GetString((string)entry.Key) != null, "orphan Chinese key: " + entry.Key);
-            Console.WriteLine("PASS: " + count + " keys in English, Chinese and Japanese, culture/parent/invalid fallback, titles, messages, formatting and errors");
+            Console.WriteLine("PASS: " + count + " keys in English, Simplified Chinese, Traditional Chinese and Japanese, culture/parent/invalid fallback, titles, messages, formatting and errors");
             return 0;
         }
         catch (Exception error) { Console.Error.WriteLine(error); return 1; }

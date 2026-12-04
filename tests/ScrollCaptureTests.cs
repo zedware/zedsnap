@@ -406,11 +406,11 @@ internal static class ScrollCaptureTests
         string[] keys = { "ScrollSelected", "ScrollArm", "ScrollTarget", "ScrollPaused", "ScrollRunning", "ScrollCalibrating",
             "ScrollLimit", "ScrollBottom", "ScrollWaiting", "ScrollMismatch", "ScrollEnd", "ScrollNoMovement",
             "ScrollStopped", "ScrollSendFailed", "ScrollHotkey" };
-        foreach (var locale in new[] { "zh-CN", "en", "ja-JP" })
+        foreach (var locale in new[] { "zh-CN", "zh-TW", "en", "ja-JP" })
         {
             Strings.SetLocale(locale);
             foreach (float scale in new[] { 1f, 1.25f, 1.5f, 2f })
-            using (var font = new Font(locale == "ja-JP" ? "Meiryo UI" : locale == "en" ? "Segoe UI" : "Microsoft YaHei UI", 9f * scale))
+            using (var font = new Font(locale == "zh-TW" ? "Microsoft JhengHei UI" : locale == "ja-JP" ? "Meiryo UI" : locale == "en" ? "Segoe UI" : "Microsoft YaHei UI", 9f * scale))
             using (var label = new Label { Width = (int)(400 * scale), Height = (int)(24 * scale),
                 Font = font, UseMnemonic = false })
             using (var buttons = new Panel { Height = (int)(40 * scale) })

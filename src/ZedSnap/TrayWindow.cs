@@ -91,20 +91,11 @@ namespace ZedSnap
             open.Click += delegate { RestoreWindow(); };
             exit.Click += delegate { exiting = true; Close(); };
             menu.Items.AddRange(new ToolStripItem[] { open, language, exit });
-            foreach (string locale in new[] { "", "en", "zh-CN", "ja-JP" })
-            {
-                string choice = locale;
-                var item = new ToolStripMenuItem { Tag = choice };
-                item.Click += delegate
-                {
-                    try { Registry.SetValue(SettingsPath, "Language", choice); }
-                    catch (Exception ex) { MessageBox.Show(ex.Message, Text); return; }
-                    selectedLocale = choice;
-                    ApplyCulture();
-                    RefreshLanguage();
-                };
-                language.DropDownItems.Add(item);
-            }
+            AddLanguage("", "");
+            AddLanguage("en", "English");
+            AddLanguage("zh-CN", "简体中文");
+            AddLanguage("zh-TW", "繁體中文");
+            AddLanguage("ja-JP", "日本語");
             RefreshLanguage();
             tray.Icon = Icon;
             tray.Text = Text;
@@ -128,6 +119,20 @@ namespace ZedSnap
             };
         }
 
+        private void AddLanguage(string choice, string name)
+        {
+            var item = new ToolStripMenuItem(name) { Tag = choice };
+            item.Click += delegate
+            {
+                try { Registry.SetValue(SettingsPath, "Language", choice); }
+                catch (Exception ex) { MessageBox.Show(ex.Message, Text); return; }
+                selectedLocale = choice;
+                ApplyCulture();
+                RefreshLanguage();
+            };
+            language.DropDownItems.Add(item);
+        }
+
         private void ApplyCulture()
         {
             Strings.SetLocale(String.IsNullOrEmpty(selectedLocale) ? systemLocale : selectedLocale);
@@ -144,8 +149,7 @@ namespace ZedSnap
             foreach (ToolStripMenuItem item in language.DropDownItems)
             {
                 string locale = (string)item.Tag;
-                item.Text = locale == "" ? Strings.Get("TraySystemLanguage")
-                    : locale == "zh-CN" ? "简体中文" : locale == "ja-JP" ? "日本語" : "English";
+                if (locale == "") item.Text = Strings.Get("TraySystemLanguage");
                 item.Checked = String.Equals(locale, selectedLocale ?? "", StringComparison.OrdinalIgnoreCase);
             }
             for (int i = 0; i < actions.Length; i++) menu.Items[i].Text = actions[i];
