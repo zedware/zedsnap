@@ -13,6 +13,7 @@ namespace ZedSnap
         [DllImport("user32.dll")] private static extern bool RegisterHotKey(IntPtr window, int id, uint modifiers, uint key);
         [DllImport("user32.dll")] private static extern bool UnregisterHotKey(IntPtr window, int id);
         private const string SettingsPath = @"HKEY_CURRENT_USER\Software\ZedSnap";
+        private readonly Icon trayIcon;
         private readonly NotifyIcon tray = new NotifyIcon();
         private readonly ContextMenuStrip menu = new ContextMenuStrip();
         private readonly string[] actions = new string[2];
@@ -97,7 +98,10 @@ namespace ZedSnap
             AddLanguage("zh-TW", "繁體中文");
             AddLanguage("ja-JP", "日本語");
             RefreshLanguage();
-            tray.Icon = Icon;
+            using (var stream = typeof(TrayWindow).Assembly.GetManifestResourceStream("ZedSnap.Tray.ico"))
+            using (var icon = new Icon(stream, SystemInformation.SmallIconSize))
+                trayIcon = (Icon)icon.Clone();
+            tray.Icon = trayIcon;
             tray.Text = Text;
             tray.ContextMenuStrip = menu;
             tray.DoubleClick += delegate { RestoreWindow(); };
@@ -319,6 +323,7 @@ namespace ZedSnap
             {
                 if (IsHandleCreated) Unbind();
                 tray.Dispose();
+                if (trayIcon != null) trayIcon.Dispose();
                 menu.Dispose();
                 if (capture != null) capture.Dispose();
             }

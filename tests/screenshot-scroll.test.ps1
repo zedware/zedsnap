@@ -33,6 +33,7 @@ $resources = & (Join-Path $sourceRoot 'build-resources.ps1') `
     /reference:System.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll `
     /reference:Microsoft.CSharp.dll `
     "/reference:$uiaClient" "/reference:$uiaTypes" "/reference:$windowsBase" `
+    "/resource:$(Join-Path $sourceRoot 'Tray.ico'),ZedSnap.Tray.ico" `
     "/resource:$resources,ZedSnap.Resources.Strings.resources" (Join-Path $sourceRoot 'Strings.cs') `
     (Join-Path $sourceRoot 'AnnotationInputIndicator.cs') `
     (Join-Path $sourceRoot 'TrayWindow.cs') (Join-Path $sourceRoot 'ZedSnap.cs') `
