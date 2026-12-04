@@ -15,20 +15,26 @@ namespace ZedSnap
         private const string SettingsPath = @"HKEY_CURRENT_USER\Software\ZedSnap";
         private readonly NotifyIcon tray = new NotifyIcon();
         private readonly ContextMenuStrip menu = new ContextMenuStrip();
-        private readonly string[] actions = { Strings.Get("TrayCapture"), Strings.Get("TrayPaste") };
+        private readonly string[] actions = new string[2];
+        private readonly Button settings = new Button();
+        private readonly ToolStripMenuItem open = new ToolStripMenuItem();
+        private readonly ToolStripMenuItem exit = new ToolStripMenuItem();
+        private readonly ToolStripMenuItem language = new ToolStripMenuItem();
+        private readonly string systemLocale;
+        private string selectedLocale;
         private readonly Button[] buttons = new Button[2];
         private readonly Keys[] keys = { Keys.F1, Keys.F3 };
         private readonly Label status = new Label();
         private Process capture;
         private bool exiting, editing;
 
-        internal static void RunResident()
+        internal static void RunResident(string systemLocale, string requestedLocale)
         {
             bool primary;
             using (var reopen = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\ZedSnap.Tray.Show.v1", out primary))
             {
                 if (!primary) { reopen.Set(); return; }
-                using (var window = new TrayWindow())
+                using (var window = new TrayWindow(systemLocale, requestedLocale))
                 {
                     var handle = window.Handle;
                     var waiter = ThreadPool.RegisterWaitForSingleObject(reopen, delegate
@@ -42,8 +48,16 @@ namespace ZedSnap
             }
         }
 
-        private TrayWindow()
+        private TrayWindow(string systemLocale, string requestedLocale)
         {
+            this.systemLocale = systemLocale;
+            selectedLocale = requestedLocale;
+            if (selectedLocale == null)
+            {
+                try { selectedLocale = Registry.GetValue(SettingsPath, "Language", "") as string; }
+                catch (System.Security.SecurityException) { }
+            }
+            ApplyCulture();
             Text = "ZedSnap";
             Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             Font = new Font("Segoe UI", 10);
@@ -64,8 +78,9 @@ namespace ZedSnap
                 Controls.Add(button);
                 menu.Items.Add(actions[i], null, delegate { Act(index); });
             }
-            var settings = new Button { Text = Strings.Get("TrayKeys"), FlatStyle = FlatStyle.Flat,
-                Location = new Point(22, 113), AutoSize = true };
+            settings.FlatStyle = FlatStyle.Flat;
+            settings.Location = new Point(22, 113);
+            settings.AutoSize = true;
             settings.FlatAppearance.BorderSize = 0;
             settings.Click += delegate { EditKeys(); };
             Controls.Add(settings);
@@ -73,8 +88,24 @@ namespace ZedSnap
             status.ForeColor = Color.FromArgb(143, 66, 25);
             Controls.Add(status);
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add(Strings.Get("TrayOpen"), null, delegate { RestoreWindow(); });
-            menu.Items.Add(Strings.Get("TrayExit"), null, delegate { exiting = true; Close(); });
+            open.Click += delegate { RestoreWindow(); };
+            exit.Click += delegate { exiting = true; Close(); };
+            menu.Items.AddRange(new ToolStripItem[] { open, language, exit });
+            foreach (string locale in new[] { "", "en", "zh-CN" })
+            {
+                string choice = locale;
+                var item = new ToolStripMenuItem { Tag = choice };
+                item.Click += delegate
+                {
+                    try { Registry.SetValue(SettingsPath, "Language", choice); }
+                    catch (Exception ex) { MessageBox.Show(ex.Message, Text); return; }
+                    selectedLocale = choice;
+                    ApplyCulture();
+                    RefreshLanguage();
+                };
+                language.DropDownItems.Add(item);
+            }
+            RefreshLanguage();
             tray.Icon = Icon;
             tray.Text = Text;
             tray.ContextMenuStrip = menu;
@@ -95,6 +126,29 @@ namespace ZedSnap
             {
                 if (!exiting && e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; Hide(); }
             };
+        }
+
+        private void ApplyCulture()
+        {
+            Strings.SetLocale(String.IsNullOrEmpty(selectedLocale) ? systemLocale : selectedLocale);
+        }
+
+        private void RefreshLanguage()
+        {
+            actions[0] = Strings.Get("TrayCapture");
+            actions[1] = Strings.Get("TrayPaste");
+            settings.Text = Strings.Get("TrayKeys");
+            open.Text = Strings.Get("TrayOpen");
+            exit.Text = Strings.Get("TrayExit");
+            language.Text = Strings.Get("TrayLanguage");
+            foreach (ToolStripMenuItem item in language.DropDownItems)
+            {
+                string locale = (string)item.Tag;
+                item.Text = locale == "" ? Strings.Get("TraySystemLanguage") : locale == "en" ? "English" : "简体中文";
+                item.Checked = String.Equals(locale, selectedLocale ?? "", StringComparison.OrdinalIgnoreCase);
+            }
+            for (int i = 0; i < actions.Length; i++) menu.Items[i].Text = actions[i];
+            UpdateShortcutLabels();
         }
 
         private void RestoreWindow()
@@ -120,9 +174,10 @@ namespace ZedSnap
             return new KeysConverter().ConvertToString(value);
         }
 
+        private readonly bool[] registered = new bool[2];
+
         private string Bind()
         {
-            string missing = "";
             for (int i = 0; i < keys.Length; i++)
             {
                 Keys chord = keys[i];
@@ -130,9 +185,18 @@ namespace ZedSnap
                 if ((chord & Keys.Control) != 0) mods |= 2;
                 if ((chord & Keys.Shift) != 0) mods |= 4;
                 if ((chord & Keys.Alt) != 0) mods |= 1;
-                string label = NameOf(chord);
-                if (!RegisterHotKey(Handle, i + 1, mods, (uint)(chord & Keys.KeyCode)))
-                    missing += (missing.Length == 0 ? "" : ", ") + label;
+                registered[i] = RegisterHotKey(Handle, i + 1, mods, (uint)(chord & Keys.KeyCode));
+            }
+            return UpdateShortcutLabels();
+        }
+
+        private string UpdateShortcutLabels()
+        {
+            string missing = "";
+            for (int i = 0; i < keys.Length; i++)
+            {
+                string label = NameOf(keys[i]);
+                if (!registered[i]) missing += (missing.Length == 0 ? "" : ", ") + label;
                 buttons[i].Text = actions[i] + "     " + label;
                 ((ToolStripMenuItem)menu.Items[i]).ShortcutKeyDisplayString = label;
             }
@@ -156,27 +220,37 @@ namespace ZedSnap
             {
                 using (var dialog = new Form { Text = Strings.Get("TrayKeys"), Font = Font,
                     FormBorderStyle = FormBorderStyle.FixedDialog, StartPosition = FormStartPosition.CenterParent,
-                    MinimizeBox = false, MaximizeBox = false, ClientSize = new Size(385, 185) })
+                    MinimizeBox = false, MaximizeBox = false, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink })
                 {
-                    dialog.Controls.Add(new Label { Text = Strings.Get("TrayRecord"), Location = new Point(16, 12), Size = new Size(356, 40) });
+                    var layout = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                        Dock = DockStyle.Fill, ColumnCount = 2, Padding = new Padding(16) };
+                    dialog.Controls.Add(layout);
+                    int width = TextRenderer.MeasureText(new string('0', 50), dialog.Font).Width;
+                    var help = new Label { Text = Strings.Get("TrayRecord"), AutoSize = true,
+                        MaximumSize = new Size(width, 0), Margin = new Padding(3, 0, 3, 12) };
+                    layout.Controls.Add(help, 0, 0);
+                    layout.SetColumnSpan(help, 2);
                     for (int i = 0; i < actions.Length; i++)
                     {
                         int index = i;
-                        dialog.Controls.Add(new Label { Text = actions[i], Location = new Point(16, 60 + 36*i), AutoSize = true });
-                        var input = new TextBox { ReadOnly = true, Text = NameOf(draft[i]), Location = new Point(181, 56 + 36*i), Width = 184 };
+                        layout.Controls.Add(new Label { Text = actions[i], AutoSize = true, Anchor = AnchorStyles.Left }, 0, i + 1);
+                        var input = new TextBox { ReadOnly = true, Text = NameOf(draft[i]), Dock = DockStyle.Fill, MinimumSize = new Size(width / 2, 0), AccessibleName = actions[i] };
                         input.KeyDown += delegate(object sender, KeyEventArgs e)
                         {
                             if (e.KeyCode == Keys.Tab || e.KeyCode == Keys.Escape) return;
                             e.SuppressKeyPress = true;
                             if (Valid(e.KeyData)) { draft[index] = e.KeyData; input.Text = NameOf(e.KeyData); }
                         };
-                        dialog.Controls.Add(input);
+                        layout.Controls.Add(input, 1, i + 1);
                     }
-                    var cancel = new Button { Text = Strings.Get("Cancel"), Location = new Point(153, 140),
-                        Width = 112, DialogResult = DialogResult.Cancel };
-                    dialog.Controls.Add(cancel);
+                    var commands = new FlowLayoutPanel { AutoSize = true, WrapContents = false,
+                        Anchor = AnchorStyles.Right, Margin = new Padding(0, 12, 0, 0) };
+                    layout.Controls.Add(commands, 0, 3);
+                    layout.SetColumnSpan(commands, 2);
+                    var cancel = new Button { Text = Strings.Get("Cancel"), AutoSize = true, DialogResult = DialogResult.Cancel };
+                    commands.Controls.Add(cancel);
                     dialog.CancelButton = cancel;
-                    var save = new Button { Text = Strings.Get("Save"), Location = new Point(273, 140), Width = 92 };
+                    var save = new Button { Text = Strings.Get("Save"), AutoSize = true, MinimumSize = new Size(80, 0) };
                     save.Click += delegate
                     {
                         if (draft[0] == draft[1]) { MessageBox.Show(dialog, Strings.Get("TrayDuplicate")); return; }
@@ -190,7 +264,7 @@ namespace ZedSnap
                         if (error.Length != 0) { Unbind(); MessageBox.Show(dialog, error); return; }
                         dialog.DialogResult = DialogResult.OK;
                     };
-                    dialog.Controls.Add(save);
+                    commands.Controls.Add(save);
                     dialog.AcceptButton = save;
                     if (dialog.ShowDialog(this) == DialogResult.OK) return;
                 }
@@ -212,7 +286,7 @@ namespace ZedSnap
                 {
                     Hide();
                     if (capture != null) capture.Dispose();
-                    capture = Process.Start(Application.ExecutablePath, "--capture-mode=screenshot --delay=200");
+                    capture = Process.Start(Application.ExecutablePath, "--capture-mode=screenshot --delay=200 --locale=" + Thread.CurrentThread.CurrentUICulture.Name);
                 }
                 else
                 {

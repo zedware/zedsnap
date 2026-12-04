@@ -2196,6 +2196,8 @@ namespace ZedSnap
         [STAThread]
         private static int Main(string[] args)
         {
+            string systemLocale = Thread.CurrentThread.CurrentUICulture.Name;
+            string requestedLocale = null;
             string pinImage = null;
             int pinX = 0, pinY = 0;
             var selfTest = false;
@@ -2240,7 +2242,8 @@ namespace ZedSnap
                 }
                 else if (arg.StartsWith("--locale=", StringComparison.OrdinalIgnoreCase))
                 {
-                    Strings.SetLocale(arg.Substring("--locale=".Length));
+                    requestedLocale = arg.Substring("--locale=".Length);
+                    Strings.SetLocale(requestedLocale);
                 }
                 else if (arg.StartsWith("--delay=", StringComparison.OrdinalIgnoreCase))
                 {
@@ -2318,9 +2321,10 @@ namespace ZedSnap
             ScreenToolForm.SetProcessDPIAware();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            if (args.Length == 0 || (args.Length == 1 && args[0] == "--tray"))
+            if (args.Length == 0 || (Array.IndexOf(args, "--tray") >= 0 &&
+                Array.TrueForAll(args, arg => arg == "--tray" || arg.StartsWith("--locale=", StringComparison.OrdinalIgnoreCase))))
             {
-                TrayWindow.RunResident();
+                TrayWindow.RunResident(systemLocale, requestedLocale);
                 return 0;
             }
             if (pinImage != null)
