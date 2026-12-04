@@ -15,6 +15,7 @@ namespace ZedSnap
         internal const int Columns = 64;
         internal readonly Bitmap Image;
         internal readonly byte[] Samples;
+        internal readonly uint[] RowHashes;
         internal readonly Rectangle Content;
         internal int Height { get { return Image.Height; } }
 
@@ -27,6 +28,7 @@ namespace ZedSnap
             if (content.Width < 9 || content.Height < 1 || !new Rectangle(Point.Empty, image.Size).Contains(content))
                 throw new ArgumentException(Strings.Get("InvalidScrollBounds"));
             Samples = new byte[content.Height * Columns * 3];
+            RowHashes = new uint[content.Height];
             var data = image.LockBits(new Rectangle(Point.Empty, image.Size),
                 ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
             try
@@ -35,6 +37,10 @@ namespace ZedSnap
                 for (int y = 0; y < content.Height; y++)
                 {
                     Marshal.Copy(IntPtr.Add(data.Scan0, (y + content.Top) * data.Stride), row, 0, row.Length);
+                    uint hash = 2166136261;
+                    for (int i = content.Left * 4; i < content.Right * 4; i++)
+                        hash = unchecked((hash ^ row[i]) * 16777619);
+                    RowHashes[y] = hash;
                     for (int column = 0; column < Columns; column++)
                     {
                         int x = content.Left + 4 + column * (content.Width - 9) / (Columns - 1);
@@ -121,6 +127,7 @@ namespace ZedSnap
         internal const int MaxHeight = 30000;
         private readonly List<Bitmap> strips = new List<Bitmap>();
         private byte[] previous;
+        private uint[] previousRows;
         private int frameHeight;
         private Rectangle content;
         private Size frameSize;
@@ -146,9 +153,13 @@ namespace ZedSnap
             {
                 if (frameSize != frame.Image.Size || content != frame.Content)
                     return StitchResult.NoOverlap;
-                if (ScrollFrame.Difference(previous, frame.Samples, frameHeight, 0, true) < 0.5)
-                    return StitchResult.Unchanged;
-                shift = FindShift(previous, frame.Samples, frameHeight);
+                shift = ExactShift(previousRows, frame.RowHashes);
+                if (shift <= 0)
+                {
+                    if (shift == 0 || ScrollFrame.Difference(previous, frame.Samples, frameHeight, 0, true) < 0.5)
+                        return StitchResult.Unchanged;
+                    shift = FindShift(previous, frame.Samples, frameHeight);
+                }
                 if (shift < 1) return StitchResult.NoOverlap;
             }
             if (!FitsLimits(frame.Image.Width, Height + shift, strips.Count)) return StitchResult.Limit;
@@ -174,6 +185,7 @@ namespace ZedSnap
             content = frame.Content;
             Height += shift;
             previous = frame.Samples;
+            previousRows = frame.RowHashes;
             return StitchResult.Added;
         }
 
@@ -218,6 +230,33 @@ namespace ZedSnap
         internal static int MaximumShift(int height)
         {
             return Math.Max(0, height - Math.Max(64, height / 3));
+        }
+
+        // Find suffixes of the previous frame that match a prefix of the next.
+        // Prefix links keep even mostly blank worksheets linear in frame height.
+        private static int ExactShift(uint[] previous, uint[] next)
+        {
+            int height = next.Length;
+            var prefix = new int[height];
+            for (int i = 1, length = 0; i < height; i++)
+            {
+                while (length > 0 && next[i] != next[length]) length = prefix[length - 1];
+                if (next[i] == next[length]) length++;
+                prefix[i] = length;
+            }
+            int overlap = 0;
+            foreach (uint row in previous)
+            {
+                while (overlap > 0 && row != next[overlap]) overlap = prefix[overlap - 1];
+                if (row == next[overlap]) overlap++;
+            }
+            if (overlap == height) return 0;
+            int minimum = height - MaximumShift(height);
+            if (overlap < minimum || prefix[overlap - 1] >= minimum) return -1;
+            // A blank strip alone cannot establish a join.
+            for (int i = 1; i < overlap; i++)
+                if (next[i] != next[0]) return height - overlap;
+            return -1;
         }
 
         private static int FindShift(byte[] previous, byte[] next, int height)
