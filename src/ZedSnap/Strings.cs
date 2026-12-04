@@ -30,6 +30,11 @@ namespace ZedSnap
             return resources.GetString(key, Thread.CurrentThread.CurrentUICulture) ?? key;
         }
 
+        internal static string ScrollHint(string key)
+        {
+            return resources.GetString(key + "Hint", Thread.CurrentThread.CurrentUICulture) ?? Get(key);
+        }
+
         internal static string Format(string key, params object[] arguments)
         {
             return String.Format(Thread.CurrentThread.CurrentCulture, Get(key), arguments);

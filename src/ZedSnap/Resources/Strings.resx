@@ -88,4 +88,10 @@
   <data name="TrayNoImage" xml:space="preserve"><value>Copy an image to the clipboard first.</value></data>
   <data name="TrayLanguage" xml:space="preserve"><value>Language</value></data>
   <data name="TraySystemLanguage" xml:space="preserve"><value>System default</value></data>
+  <data name="ScrollSelectedHint" xml:space="preserve"><value>Space to start or pause · Enter to finish · Esc to go back</value></data>
+  <data name="ScrollMismatchHint" xml:space="preserve"><value>Scroll back to the last captured row and retry.</value></data>
+  <data name="ScrollNoMovementHint" xml:space="preserve"><value>Scroll the pane manually, then continue.</value></data>
+  <data name="ScrollHotkeyHint" xml:space="preserve"><value>Shortcuts unavailable. Close other capture tools.</value></data>
+  <data name="ScrollLimitHint" xml:space="preserve"><value>Size limit reached. Preview the captured portion.</value></data>
+  <data name="ScrollSendFailedHint" xml:space="preserve"><value>Unable to scroll this window.</value></data>
 </root>

@@ -88,4 +88,10 @@
   <data name="TrayNoImage" xml:space="preserve"><value>请先将图像复制到剪贴板。</value></data>
   <data name="TrayLanguage" xml:space="preserve"><value>语言</value></data>
   <data name="TraySystemLanguage" xml:space="preserve"><value>跟随系统</value></data>
+  <data name="ScrollSelectedHint" xml:space="preserve"><value>空格 开始或暂停 · Enter 完成 · Esc 返回</value></data>
+  <data name="ScrollMismatchHint" xml:space="preserve"><value>请滚回上次截取的位置后重试。</value></data>
+  <data name="ScrollNoMovementHint" xml:space="preserve"><value>请手动滚动区域后继续。</value></data>
+  <data name="ScrollHotkeyHint" xml:space="preserve"><value>快捷键不可用，请关闭其他截图工具。</value></data>
+  <data name="ScrollLimitHint" xml:space="preserve"><value>已达大小上限，可预览已截取的部分。</value></data>
+  <data name="ScrollSendFailedHint" xml:space="preserve"><value>无法滚动此窗口。</value></data>
 </root>

@@ -669,6 +669,7 @@ namespace ZedSnap
         private readonly Timer timer = new Timer();
         private readonly ToolTip tips = new ToolTip();
         private readonly Label status = new Label();
+        private readonly Font hintFont;
         private readonly Button start = new Button();
         private readonly ToolbarButton save, preview, done;
         private readonly ScrollFloatingForm thumbnail = new ScrollFloatingForm();
@@ -698,7 +699,12 @@ namespace ZedSnap
             status.SetBounds(10, 4, Width - 20, 24);
             status.AutoEllipsis = false;
             status.UseMnemonic = false;
-            status.Text = Strings.Get("ScrollSelected");
+            string family = System.Threading.Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName == "zh"
+                ? "Microsoft YaHei UI" : "Segoe UI";
+            hintFont = new Font(family, 9f, FontStyle.Regular, GraphicsUnit.Point);
+            status.Font = hintFont;
+            status.Text = Strings.ScrollHint("ScrollSelected");
+            tips.SetToolTip(status, Strings.Get("ScrollSelected"));
             var bar = new FlowLayoutPanel { Location = new Point(4, 32), Size = new Size(412, 40),
                 WrapContents = false, Padding = new Padding(4, 2, 4, 2), BackColor = Color.White };
             var grip = new ToolbarGrip();
@@ -740,6 +746,7 @@ namespace ZedSnap
             using (var graphics = CreateGraphics()) uiScale = Math.Max(1, graphics.DpiX / 96f);
             if (uiScale > 1) Scale(new SizeF(uiScale, uiScale));
             LayoutStatus(status, bar, Math.Max(4, (int)(8 * uiScale)));
+            Width = Math.Max(Width, status.Right + status.Left);
             Height = bar.Bottom + Math.Max(4, (int)(4 * uiScale));
             using (var path = ToolbarButton.RoundedRectangle(ClientRectangle, 10)) Region = new Region(path);
             var areas = new List<Rectangle>();
@@ -769,18 +776,18 @@ namespace ZedSnap
         {
             // Measure after DPI scaling and reserve space once, before placement.
             // Status changes must not resize/move the toolbar over captured pixels.
+            int width = label.Width;
             int height = label.Height;
-            string current = label.Text;
             foreach (var key in new[] { "ScrollSelected", "ScrollArm", "ScrollTarget", "ScrollPaused",
                 "ScrollRunning", "ScrollCalibrating", "ScrollLimit", "ScrollBottom", "ScrollWaiting", "ScrollMismatch",
                 "ScrollEnd", "ScrollNoMovement", "ScrollStopped", "ScrollSendFailed", "ScrollHotkey" })
             {
-                label.Text = Strings.Get(key);
-                var measured = label.GetPreferredSize(new Size(label.Width, 0));
+                var measured = TextRenderer.MeasureText(Strings.ScrollHint(key), label.Font, Size.Empty,
+                    TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+                width = Math.Max(width, measured.Width + gap);
                 height = Math.Max(height, measured.Height + 4);
             }
-            label.Text = current;
-            label.Height = height;
+            label.Size = new Size(width, height);
             buttons.Top = label.Bottom + gap;
         }
 
@@ -977,8 +984,8 @@ namespace ZedSnap
         private void SetStatus(string key)
         {
             if (StateObserved != null) StateObserved(key);
-            status.Text = Strings.Get(key);
-            tips.SetToolTip(status, status.Text);
+            status.Text = Strings.ScrollHint(key);
+            tips.SetToolTip(status, Strings.Get(key));
         }
 
         private void StopWith(string key, bool warning)
@@ -1249,6 +1256,7 @@ namespace ZedSnap
                 timer.Dispose(); tips.Dispose(); ResetPending(); stitcher.Dispose();
                 if (thumbnailImage.Image != null) { thumbnailImage.Image.Dispose(); thumbnailImage.Image = null; }
                 outline.Dispose(); thumbnail.Dispose();
+                hintFont.Dispose();
             }
             base.Dispose(disposing);
         }
