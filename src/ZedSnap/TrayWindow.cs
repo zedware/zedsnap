@@ -61,8 +61,7 @@ namespace ZedSnap
             Text = "ZedSnap";
             Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             Font = new Font("Segoe UI", 10);
-            BackColor = CapturePalette.Surface;
-            ForeColor = CapturePalette.Ink;
+            BackColor = Color.White;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
@@ -71,9 +70,9 @@ namespace ZedSnap
             {
                 int index = i;
                 var button = new Button { Location = new Point(22, 16 + 48 * i), Size = new Size(316, 40),
-                    FlatStyle = FlatStyle.Flat, BackColor = i == 0 ? CapturePalette.Accent : Color.White,
-                    ForeColor = i == 0 ? Color.White : CapturePalette.Ink };
-                button.FlatAppearance.BorderColor = CapturePalette.Divider;
+                    FlatStyle = FlatStyle.Flat, BackColor = i == 0 ? Color.FromArgb(23, 99, 101) : Color.White,
+                    ForeColor = i == 0 ? Color.White : Color.FromArgb(32, 57, 59) };
+                button.FlatAppearance.BorderColor = Color.FromArgb(186, 202, 203);
                 button.Click += delegate { Act(index); };
                 buttons[i] = button;
                 Controls.Add(button);
@@ -225,7 +224,6 @@ namespace ZedSnap
             try
             {
                 using (var dialog = new Form { Text = Strings.Get("TrayKeys"), Font = Font,
-                    BackColor = CapturePalette.Surface, ForeColor = CapturePalette.Ink,
                     FormBorderStyle = FormBorderStyle.FixedDialog, StartPosition = FormStartPosition.CenterParent,
                     MinimizeBox = false, MaximizeBox = false, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink })
                 {
@@ -272,9 +270,6 @@ namespace ZedSnap
                         dialog.DialogResult = DialogResult.OK;
                     };
                     commands.Controls.Add(save);
-                    save.FlatStyle = FlatStyle.Flat;
-                    save.BackColor = CapturePalette.Accent;
-                    save.ForeColor = Color.White;
                     dialog.AcceptButton = save;
                     if (dialog.ShowDialog(this) == DialogResult.OK) return;
                 }

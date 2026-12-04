@@ -57,8 +57,8 @@ namespace ZedSnap
             UseMnemonic = false;
             AutoEllipsis = true;
             Padding = new Padding(6, 2, 6, 2);
-            BackColor = CapturePalette.Ink;
-            ForeColor = CapturePalette.HintText;
+            BackColor = Color.FromArgb(36, 46, 54);
+            ForeColor = Color.White;
             Font = SystemFonts.MessageBoxFont;
             timer.Tick += delegate { UpdateIndicator(); };
             editor.VisibleChanged += delegate
@@ -76,12 +76,6 @@ namespace ZedSnap
                 BringToFront();
                 timer.Start();
             };
-        }
-
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            base.OnPaint(e);
-            ControlPaint.DrawBorder(e.Graphics, ClientRectangle, CapturePalette.Outline, ButtonBorderStyle.Solid);
         }
 
         private string Mode(string language)
