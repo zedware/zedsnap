@@ -410,7 +410,7 @@ internal static class ScrollCaptureTests
         {
             Strings.SetLocale(locale);
             foreach (float scale in new[] { 1f, 1.25f, 1.5f, 2f })
-            using (var font = new Font(SystemFonts.DefaultFont.FontFamily, SystemFonts.DefaultFont.Size * scale))
+            using (var font = new Font(locale == "en" ? "Segoe UI" : "Microsoft YaHei UI", 9f * scale))
             using (var label = new Label { Width = (int)(400 * scale), Height = (int)(24 * scale),
                 Font = font, UseMnemonic = false })
             using (var buttons = new Panel { Height = (int)(40 * scale) })
@@ -418,7 +418,10 @@ internal static class ScrollCaptureTests
                 ScrollCaptureForm.LayoutStatus(label, buttons, (int)(8 * scale));
                 foreach (var key in keys)
                 {
-                    label.Text = Strings.Get(key);
+                    label.Text = Strings.ScrollHint(key);
+                    var singleLine = TextRenderer.MeasureText(label.Text, label.Font, Size.Empty,
+                        TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+                    Check(singleLine.Width <= label.Width, locale + " single-line width: " + key);
                     var needed = label.GetPreferredSize(new Size(label.Width, 0));
                     Check(needed.Height <= label.Height, locale + " " + scale + " full status fits: " + key +
                         " needed=" + needed.Height + " available=" + label.Height);
@@ -435,19 +438,24 @@ internal static class ScrollCaptureTests
                     if (control is FlowLayoutPanel) buttons = (FlowLayoutPanel)control;
                 }
                 Check(label != null && buttons != null && !label.AutoEllipsis && !label.UseMnemonic,
-                    "real toolbar wraps status without ellipsis or mnemonic processing");
-                label.Text = Strings.Get("ScrollMismatch");
+                    "real toolbar shows status without ellipsis or mnemonic processing");
+                Check(label.Right <= form.ClientSize.Width, "hint inside toolbar");
+                label.Text = Strings.ScrollHint("ScrollMismatch");
                 Check(label.GetPreferredSize(new Size(label.Width, 0)).Height <= label.Height,
                     "real toolbar shows the entire mismatch message");
                 Check(label.Bottom < buttons.Top && buttons.Bottom < form.ClientSize.Height,
                     "real toolbar reserves separate space for message and buttons");
                 if (preview)
                 {
-                    form.Show();
-                    Application.DoEvents();
+                    // Host the real controls without starting a capture or registering hotkeys.
+                    using (var host = new Form { FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false,
+                        ClientSize = form.ClientSize, BackColor = form.BackColor, AutoScaleMode = AutoScaleMode.None })
                     using (var bitmap = new Bitmap(form.Width, form.Height))
                     {
-                        form.DrawToBitmap(bitmap, form.ClientRectangle);
+                        host.Controls.AddRange(new Control[] { label, buttons });
+                        host.Show();
+                        Application.DoEvents();
+                        host.DrawToBitmap(bitmap, host.ClientRectangle);
                         bitmap.Save(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
                             "scroll-status-" + locale + ".png"), ImageFormat.Png);
                     }
