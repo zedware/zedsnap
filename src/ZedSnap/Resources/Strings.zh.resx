@@ -86,4 +86,6 @@
   <data name="TrayRecord" xml:space="preserve"><value>选中输入框后按下快捷键。可使用功能键、Print Screen 或带修饰键的字母或数字。</value></data>
   <data name="TrayDuplicate" xml:space="preserve"><value>请为两个操作设置不同的快捷键。</value></data>
   <data name="TrayNoImage" xml:space="preserve"><value>请先将图像复制到剪贴板。</value></data>
+  <data name="TrayLanguage" xml:space="preserve"><value>语言</value></data>
+  <data name="TraySystemLanguage" xml:space="preserve"><value>跟随系统</value></data>
 </root>
