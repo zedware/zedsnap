@@ -77,4 +77,13 @@
   <data name="PinClose" xml:space="preserve"><value>Close</value></data>
   <data name="PinCloseAll" xml:space="preserve"><value>Close all</value></data>
   <data name="PinOriginalSize" xml:space="preserve"><value>Restore original size</value></data>
+  <data name="TrayCapture" xml:space="preserve"><value>Capture region</value></data>
+  <data name="TrayPaste" xml:space="preserve"><value>Pin clipboard image</value></data>
+  <data name="TrayKeys" xml:space="preserve"><value>Keyboard shortcuts…</value></data>
+  <data name="TrayOpen" xml:space="preserve"><value>Open ZedSnap</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>Exit</value></data>
+  <data name="TrayUnavailable" xml:space="preserve"><value>Shortcut unavailable ({0}). Choose another shortcut or release it in the other app.</value></data>
+  <data name="TrayRecord" xml:space="preserve"><value>Focus a field and press a shortcut. Use a function key, Print Screen, or a modified letter or number.</value></data>
+  <data name="TrayDuplicate" xml:space="preserve"><value>Choose a different shortcut for each action.</value></data>
+  <data name="TrayNoImage" xml:space="preserve"><value>Copy an image to the clipboard first.</value></data>
 </root>

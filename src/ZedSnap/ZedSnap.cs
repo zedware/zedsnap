@@ -2331,6 +2331,11 @@ namespace ZedSnap
             ScreenToolForm.SetProcessDPIAware();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            if (args.Length == 0 || (args.Length == 1 && args[0] == "--tray"))
+            {
+                TrayWindow.RunResident();
+                return 0;
+            }
             if (pinImage != null)
             {
                 using (var source = new Bitmap(pinImage))
