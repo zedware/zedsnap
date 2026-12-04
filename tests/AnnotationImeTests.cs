@@ -29,11 +29,25 @@ class AnnotationImeTests
                 var annotations = (IList)type.GetField("annotations", Private).GetValue(form);
                 Application.DoEvents();
                 Check(edit.Focused, "Text editor did not acquire focus");
+                Label indicator = null;
+                foreach (Control control in form.Controls)
+                    if (control.GetType().Name == "AnnotationInputIndicator") indicator = (Label)control;
+                Check(indicator != null && indicator.Visible, "Missing input-method indicator");
                 foreach (InputLanguage input in InputLanguage.InstalledInputLanguages)
                 {
                     SendMessage(edit.Handle, 0x0050, IntPtr.Zero, input.Handle); // WM_INPUTLANGCHANGEREQUEST
                     Application.DoEvents();
                     Check(InputLanguage.CurrentInputLanguage.Handle == input.Handle, "Layout request failed: " + input.Culture.Name);
+                    var wait = System.Diagnostics.Stopwatch.StartNew();
+                    while (!indicator.Text.StartsWith(input.Culture.Name + " · ") && wait.ElapsedMilliseconds < 1500)
+                    {
+                        Application.DoEvents();
+                        System.Threading.Thread.Sleep(10);
+                    }
+                    Check(indicator.Text.StartsWith(input.Culture.Name + " · "), "Stale input-method indicator: " + indicator.Text);
+                    Check(form.ClientRectangle.Contains(indicator.Bounds) && !edit.Bounds.IntersectsWith(indicator.Bounds),
+                        "Indicator must be visible beside the text editor");
+                    Console.WriteLine(indicator.Text);
                     Console.WriteLine("Input language: " + input.Culture.Name + ", editor IME mode: " + edit.ImeMode);
                 }
                 edit.Text = "草稿";
@@ -56,7 +70,7 @@ class AnnotationImeTests
                 }
                 edit.Text = "中文・日本語";
                 type.GetMethod("TextEditorKeyDown", Private).Invoke(form, new object[] { edit, new KeyEventArgs(Keys.Enter) });
-                Check(!edit.Visible && annotations.Count == 1, "Enter should commit once");
+                Check(!indicator.Visible && !edit.Visible && annotations.Count == 1, "Enter should commit once");
                 Check((string)annotations[0].GetType().GetField("Text", Private).GetValue(annotations[0]) == "中文・日本語", "Annotation text changed");
                 Console.WriteLine("PASS: focus transfer, IME keys and multilingual annotation commit");
             }

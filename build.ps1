@@ -42,6 +42,7 @@ $resources = & (Join-Path $sourceRoot 'build-resources.ps1') `
     "/reference:$uiaClient" "/reference:$uiaTypes" "/reference:$windowsBase" `
     "/resource:$resources,ZedSnap.Resources.Strings.resources" `
     "/out:$output" `
+    (Join-Path $sourceRoot 'AnnotationInputIndicator.cs') `
     (Join-Path $sourceRoot 'TrayWindow.cs') (Join-Path $sourceRoot 'ZedSnap.cs') `
     (Join-Path $sourceRoot 'ScrollCapture.cs') `
     (Join-Path $sourceRoot 'ScrollCaptureUi.cs') `
