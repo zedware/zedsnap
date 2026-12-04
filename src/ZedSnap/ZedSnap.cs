@@ -913,6 +913,7 @@ namespace ZedSnap
             // LostFocus also fires for temporary trips to the Windows input UI.
             textEditor.Leave += delegate { CommitTextEditor(); };
             Controls.Add(textEditor);
+            Controls.Add(new AnnotationInputIndicator(textEditor));
         }
 
         private ToolbarButton AddToolButton(string text, Tool tool, ToolbarIcon icon)
