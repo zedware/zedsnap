@@ -51,14 +51,11 @@ namespace ZedSnap
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
-            ClientSize = new Size(360, 235);
-            var title = new Label { Text = Text, Font = new Font(Font.FontFamily, 21, FontStyle.Bold),
-                AutoSize = true, Location = new Point(18, 9) };
-            Controls.Add(title);
+            ClientSize = new Size(360, 195);
             for (int i = 0; i < actions.Length; i++)
             {
                 int index = i;
-                var button = new Button { Location = new Point(22, 56 + 48 * i), Size = new Size(316, 40),
+                var button = new Button { Location = new Point(22, 16 + 48 * i), Size = new Size(316, 40),
                     FlatStyle = FlatStyle.Flat, BackColor = i == 0 ? Color.FromArgb(23, 99, 101) : Color.White,
                     ForeColor = i == 0 ? Color.White : Color.FromArgb(32, 57, 59) };
                 button.FlatAppearance.BorderColor = Color.FromArgb(186, 202, 203);
@@ -68,11 +65,11 @@ namespace ZedSnap
                 menu.Items.Add(actions[i], null, delegate { Act(index); });
             }
             var settings = new Button { Text = Strings.Get("TrayKeys"), FlatStyle = FlatStyle.Flat,
-                Location = new Point(22, 153), AutoSize = true };
+                Location = new Point(22, 113), AutoSize = true };
             settings.FlatAppearance.BorderSize = 0;
             settings.Click += delegate { EditKeys(); };
             Controls.Add(settings);
-            status.SetBounds(22, 190, 316, 42);
+            status.SetBounds(22, 150, 316, 42);
             status.ForeColor = Color.FromArgb(143, 66, 25);
             Controls.Add(status);
             menu.Items.Add(new ToolStripSeparator());
