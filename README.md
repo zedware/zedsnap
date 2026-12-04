@@ -25,7 +25,11 @@ Outputs are written to `artifacts\runtime`:
 - `zedsnap.exe.config`
 - `zh\zedsnap.resources.dll`
 
-Direct launch waits 1.5 seconds before capturing so the user can switch windows.
+Double-click `zedsnap.exe` to open the standalone window. Minimize or close it to keep ZedSnap in the notification area. Double-click the tray icon to reopen the window, or choose **Exit** from its menu.
+
+Press **F1** to capture a region and **F3** to pin a clipboard image. Choose **Keyboard shortcuts…** to record your own shortcuts. Windows reserves each global shortcut for one application at a time. Changes are saved for your Windows user.
+
+Use `--capture-mode=screenshot` for a one-shot capture. It waits 1.5 seconds by default so you can switch windows.
 Use `--delay=<milliseconds>` to select a delay from 0 through 10000,
 `--locale=<culture>` to choose UI resources, and `--watermark=<text>` to set the
 initial watermark text. `--route-targets` enables Excel range routing before the

@@ -77,4 +77,13 @@
   <data name="PinClose" xml:space="preserve"><value>关闭</value></data>
   <data name="PinCloseAll" xml:space="preserve"><value>关闭全部</value></data>
   <data name="PinOriginalSize" xml:space="preserve"><value>恢复原始尺寸</value></data>
+  <data name="TrayCapture" xml:space="preserve"><value>区域截图</value></data>
+  <data name="TrayPaste" xml:space="preserve"><value>贴出剪贴板图像</value></data>
+  <data name="TrayKeys" xml:space="preserve"><value>快捷键设置…</value></data>
+  <data name="TrayOpen" xml:space="preserve"><value>打开 ZedSnap</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>退出</value></data>
+  <data name="TrayUnavailable" xml:space="preserve"><value>快捷键不可用（{0}）。请选择其他快捷键，或在占用它的应用中取消注册。</value></data>
+  <data name="TrayRecord" xml:space="preserve"><value>选中输入框后按下快捷键。可使用功能键、Print Screen 或带修饰键的字母或数字。</value></data>
+  <data name="TrayDuplicate" xml:space="preserve"><value>请为两个操作设置不同的快捷键。</value></data>
+  <data name="TrayNoImage" xml:space="preserve"><value>请先将图像复制到剪贴板。</value></data>
 </root>
