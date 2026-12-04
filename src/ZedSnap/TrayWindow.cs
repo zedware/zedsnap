@@ -13,6 +13,7 @@ namespace ZedSnap
         [DllImport("user32.dll")] private static extern bool RegisterHotKey(IntPtr window, int id, uint modifiers, uint key);
         [DllImport("user32.dll")] private static extern bool UnregisterHotKey(IntPtr window, int id);
         private const string SettingsPath = @"HKEY_CURRENT_USER\Software\ZedSnap";
+        private readonly Icon windowIcon;
         private readonly Icon trayIcon;
         private readonly NotifyIcon tray = new NotifyIcon();
         private readonly ContextMenuStrip menu = new ContextMenuStrip();
@@ -60,7 +61,8 @@ namespace ZedSnap
             }
             ApplyCulture();
             Text = "ZedSnap";
-            Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+            windowIcon = new Icon(typeof(TrayWindow), "Tray.ico");
+            Icon = windowIcon;
             Font = new Font("Segoe UI", 10);
             BackColor = Color.White;
             FormBorderStyle = FormBorderStyle.FixedSingle;
@@ -98,9 +100,7 @@ namespace ZedSnap
             AddLanguage("zh-TW", "繁體中文");
             AddLanguage("ja-JP", "日本語");
             RefreshLanguage();
-            using (var stream = typeof(TrayWindow).Assembly.GetManifestResourceStream("ZedSnap.Tray.ico"))
-            using (var icon = new Icon(stream, SystemInformation.SmallIconSize))
-                trayIcon = (Icon)icon.Clone();
+            trayIcon = new Icon(windowIcon, SystemInformation.SmallIconSize);
             tray.Icon = trayIcon;
             tray.Text = Text;
             tray.ContextMenuStrip = menu;
@@ -328,6 +328,7 @@ namespace ZedSnap
                 if (capture != null) capture.Dispose();
             }
             base.Dispose(disposing);
+            if (disposing && windowIcon != null) windowIcon.Dispose();
         }
     }
 }
