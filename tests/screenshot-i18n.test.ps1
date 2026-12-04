@@ -5,7 +5,7 @@ $testRoot = Join-Path $repoRoot 'artifacts\tests\screenshot-i18n'
 New-Item -ItemType Directory -Path $testRoot -Force | Out-Null
 # Validate source parity and placeholders before ResourceReader can hide duplicate keys.
 $maps = @()
-foreach ($name in @('Strings.resx', 'Strings.zh.resx', 'Strings.ja.resx')) {
+foreach ($name in @('Strings.resx', 'Strings.zh.resx', 'Strings.zh-Hant.resx', 'Strings.ja.resx')) {
     [xml]$document = [IO.File]::ReadAllText((Join-Path $sourceRoot "Resources\$name"))
     $map = @{}
     foreach ($node in $document.root.data) {

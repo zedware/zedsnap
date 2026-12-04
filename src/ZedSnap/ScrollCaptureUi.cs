@@ -700,7 +700,10 @@ namespace ZedSnap
             status.AutoEllipsis = false;
             status.UseMnemonic = false;
             string language = System.Threading.Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName;
-            string family = language == "ja" ? "Meiryo UI" : language == "zh" ? "Microsoft YaHei UI" : "Segoe UI";
+            string family = language == "ja" ? "Meiryo UI" : "Segoe UI";
+            if (language == "zh")
+                family = System.Threading.Thread.CurrentThread.CurrentUICulture.TextInfo.ANSICodePage == 950
+                    ? "Microsoft JhengHei UI" : "Microsoft YaHei UI";
             hintFont = new Font(family, 9f, FontStyle.Regular, GraphicsUnit.Point);
             status.Font = hintFont;
             status.Text = Strings.ScrollHint("ScrollSelected");
