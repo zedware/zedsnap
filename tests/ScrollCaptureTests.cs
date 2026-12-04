@@ -584,6 +584,21 @@ internal static class ScrollCaptureTests
         try
         {
             StatusMessageLayout(false);
+            using (var page = new Bitmap(640, 400))
+            using (var g = Graphics.FromImage(page))
+            using (var stitcher = new ScrollStitcher())
+            {
+                g.Clear(Color.White);
+                for (int y = 0; y < 400; y += 20)
+                {
+                    g.DrawLine(Pens.Gray, 0, y, 639, y);
+                    g.FillRectangle(Brushes.Black, 7, y + 2, 4, 1 + y / 20 % 15);
+                }
+                Check(Append(stitcher, page, 0, 240) == StitchResult.Added, "sparse sheet baseline");
+                Check(Append(stitcher, page, 60, 240) == StitchResult.Added, "sparse sheet advances three rows");
+                using (var expected = page.Clone(new Rectangle(0, 0, 640, 300), PixelFormat.Format32bppArgb))
+                using (var actual = stitcher.Render()) EqualPixels(expected, actual, "sparse sheet");
+            }
             AdaptiveScrolling();
             PartialBottomCapture();
             LinkHoverCapture();

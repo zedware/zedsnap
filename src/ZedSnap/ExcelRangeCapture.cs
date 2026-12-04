@@ -95,14 +95,13 @@ namespace ZedSnap
                 {
                     dynamic sheet = application.ActiveSheet;
                     dynamic cells = sheet.Cells;
-                    dynamic firstRowCell = cells.Find("*", Type.Missing, Type.Missing,
-                        Type.Missing, 1, 1, false, Type.Missing, Type.Missing);
-                    dynamic firstColumnCell = cells.Find("*", Type.Missing, Type.Missing,
-                        Type.Missing, 2, 1, false, Type.Missing, Type.Missing);
-                    dynamic lastRowCell = cells.Find("*", Type.Missing, Type.Missing,
-                        Type.Missing, 1, 2, false, Type.Missing, Type.Missing);
-                    dynamic lastColumnCell = cells.Find("*", Type.Missing, Type.Missing,
-                        Type.Missing, 2, 2, false, Type.Missing, Type.Missing);
+                    // Find starts after its anchor. Wrap from the last cell to include A1.
+                    dynamic end = cells[sheet.Rows.Count, sheet.Columns.Count];
+                    dynamic start = cells[1, 1];
+                    dynamic firstRowCell = cells.Find("*", end, -4123, 2, 1, 1, false, false, false);
+                    dynamic firstColumnCell = cells.Find("*", end, -4123, 2, 2, 1, false, false, false);
+                    dynamic lastRowCell = cells.Find("*", start, -4123, 2, 1, 2, false, false, false);
+                    dynamic lastColumnCell = cells.Find("*", start, -4123, 2, 2, 2, false, false, false);
                     if (firstRowCell == null || firstColumnCell == null ||
                         lastRowCell == null || lastColumnCell == null)
                         return false;
