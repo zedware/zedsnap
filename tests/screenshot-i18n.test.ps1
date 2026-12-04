@@ -5,7 +5,7 @@ $testRoot = Join-Path $repoRoot 'artifacts\tests\screenshot-i18n'
 New-Item -ItemType Directory -Path $testRoot -Force | Out-Null
 # Validate source parity and placeholders before ResourceReader can hide duplicate keys.
 $maps = @()
-foreach ($name in @('Strings.resx', 'Strings.zh.resx')) {
+foreach ($name in @('Strings.resx', 'Strings.zh.resx', 'Strings.ja.resx')) {
     [xml]$document = [IO.File]::ReadAllText((Join-Path $sourceRoot "Resources\$name"))
     $map = @{}
     foreach ($node in $document.root.data) {
@@ -15,11 +15,13 @@ foreach ($name in @('Strings.resx', 'Strings.zh.resx')) {
     }
     $maps += $map
 }
-if (Compare-Object @($maps[0].Keys) @($maps[1].Keys)) { throw 'English/Chinese resource keys differ.' }
-foreach ($key in $maps[0].Keys) {
-    $english = @([regex]::Matches($maps[0][$key], '\{\d+(?:[^}]*)\}') | ForEach-Object Value)
-    $chinese = @([regex]::Matches($maps[1][$key], '\{\d+(?:[^}]*)\}') | ForEach-Object Value)
-    if (($english -join '|') -ne ($chinese -join '|')) { throw "Format placeholders differ: $key" }
+foreach ($translation in $maps[1..($maps.Count - 1)]) {
+    if (Compare-Object @($maps[0].Keys) @($translation.Keys)) { throw 'Translated resource keys differ from English.' }
+    foreach ($key in $maps[0].Keys) {
+        $english = @([regex]::Matches($maps[0][$key], '\{\d+(?:[^}]*)\}') | ForEach-Object Value)
+        $localized = @([regex]::Matches($translation[$key], '\{\d+(?:[^}]*)\}') | ForEach-Object Value)
+        if (($english -join '|') -ne ($localized -join '|')) { throw "Format placeholders differ: $key" }
+    }
 }
 foreach ($file in Get-ChildItem -LiteralPath $sourceRoot -Filter '*.cs' -File) {
     $code = [IO.File]::ReadAllText($file.FullName)

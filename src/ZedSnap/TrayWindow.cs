@@ -91,7 +91,7 @@ namespace ZedSnap
             open.Click += delegate { RestoreWindow(); };
             exit.Click += delegate { exiting = true; Close(); };
             menu.Items.AddRange(new ToolStripItem[] { open, language, exit });
-            foreach (string locale in new[] { "", "en", "zh-CN" })
+            foreach (string locale in new[] { "", "en", "zh-CN", "ja-JP" })
             {
                 string choice = locale;
                 var item = new ToolStripMenuItem { Tag = choice };
@@ -144,7 +144,8 @@ namespace ZedSnap
             foreach (ToolStripMenuItem item in language.DropDownItems)
             {
                 string locale = (string)item.Tag;
-                item.Text = locale == "" ? Strings.Get("TraySystemLanguage") : locale == "en" ? "English" : "简体中文";
+                item.Text = locale == "" ? Strings.Get("TraySystemLanguage")
+                    : locale == "zh-CN" ? "简体中文" : locale == "ja-JP" ? "日本語" : "English";
                 item.Checked = String.Equals(locale, selectedLocale ?? "", StringComparison.OrdinalIgnoreCase);
             }
             for (int i = 0; i < actions.Length; i++) menu.Items[i].Text = actions[i];

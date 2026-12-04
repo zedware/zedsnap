@@ -31,6 +31,12 @@ internal static class ScreenshotLocalizationTests
                 Check(Strings.Get("NoCapturedFrames") == "尚未捕获任何图像。", "translated app errors: " + locale);
             }
             Check(Thread.CurrentThread.CurrentUICulture.Name == "zh-TW", "preserve requested UI culture, not a custom language switch");
+            foreach (string locale in new[] { "ja", "ja-JP", "ja_JP" })
+            {
+                Strings.SetLocale(locale);
+                Check(Strings.Get("TrayLanguage") == "言語", "Japanese tray language: " + locale);
+                Check(Strings.Get("Ocr") == "文字を抽出 (OCR)", "Japanese capture toolbar: " + locale);
+            }
             foreach (string locale in new[] { "en", "en-US", "en_GB", "fr-FR", "invalid locale!" })
             {
                 Strings.SetLocale(locale);
@@ -50,6 +56,8 @@ internal static class ScreenshotLocalizationTests
             var english = manager.GetResourceSet(CultureInfo.GetCultureInfo("en"), true, true);
             var chinese = manager.GetResourceSet(CultureInfo.GetCultureInfo("zh"), true, false);
             Check(chinese != null, "satellite loads without using neutral fallback");
+            var japanese = manager.GetResourceSet(CultureInfo.GetCultureInfo("ja"), true, false);
+            Check(japanese != null, "Japanese satellite loads directly");
             int count = 0;
             foreach (DictionaryEntry entry in english)
             {
@@ -57,11 +65,12 @@ internal static class ScreenshotLocalizationTests
                 Check(!String.IsNullOrWhiteSpace(chinese.GetString(key)), "missing Chinese resource: " + key);
                 String.Format(CultureInfo.InvariantCulture, (string)entry.Value, "a", "b", "c");
                 String.Format(CultureInfo.InvariantCulture, chinese.GetString(key), "a", "b", "c");
+                Check(!String.IsNullOrWhiteSpace(japanese.GetString(key)), "missing Japanese resource: " + key);
                 count++;
             }
             foreach (DictionaryEntry entry in chinese)
                 Check(english.GetString((string)entry.Key) != null, "orphan Chinese key: " + entry.Key);
-            Console.WriteLine("PASS: " + count + " resource pairs, culture/parent/invalid fallback, titles, messages, formatting and errors");
+            Console.WriteLine("PASS: " + count + " keys in English, Chinese and Japanese, culture/parent/invalid fallback, titles, messages, formatting and errors");
             return 0;
         }
         catch (Exception error) { Console.Error.WriteLine(error); return 1; }
