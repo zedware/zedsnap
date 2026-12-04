@@ -22,6 +22,12 @@ $interactionTests = Join-Path $PSScriptRoot 'artifacts\tests\SelectionInteractio
 if ($LASTEXITCODE -ne 0) { throw 'Selection interaction test compilation failed.' }
 & $interactionTests (Join-Path $PSScriptRoot 'artifacts\runtime\zedsnap.exe')
 if ($LASTEXITCODE -ne 0) { throw 'Selection interaction tests failed.' }
+$imeTests = Join-Path $PSScriptRoot 'artifacts\tests\AnnotationImeTests.exe'
+& $compiler /nologo /target:exe /platform:x86 /reference:System.Drawing.dll /reference:System.Windows.Forms.dll "/out:$imeTests" `
+    (Join-Path $PSScriptRoot 'tests\AnnotationImeTests.cs')
+if ($LASTEXITCODE -ne 0) { throw 'Annotation IME test compilation failed.' }
+& $imeTests (Join-Path $PSScriptRoot 'artifacts\runtime\zedsnap.exe')
+if ($LASTEXITCODE -ne 0) { throw 'Annotation IME tests failed.' }
 $mosaicTests = Join-Path $PSScriptRoot 'artifacts\tests\MosaicTests.exe'
 & $compiler /nologo /target:exe /platform:x86 /reference:System.Drawing.dll "/out:$mosaicTests" `
     (Join-Path $PSScriptRoot 'tests\MosaicTests.cs')

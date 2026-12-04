@@ -772,6 +772,26 @@ namespace ZedSnap
         BottomRight
     }
 
+    internal sealed class AnnotationTextBox : TextBox
+    {
+        internal bool Composing { get; private set; }
+
+        protected override void WndProc(ref Message message)
+        {
+            const int WM_IME_STARTCOMPOSITION = 0x010D;
+            const int WM_IME_ENDCOMPOSITION = 0x010E;
+            if (message.Msg == WM_IME_STARTCOMPOSITION) Composing = true;
+            base.WndProc(ref message);
+            if (message.Msg == WM_IME_ENDCOMPOSITION) Composing = false;
+        }
+
+        protected override void OnLostFocus(EventArgs e)
+        {
+            Composing = false;
+            base.OnLostFocus(e);
+        }
+    }
+
     internal sealed class ScreenToolForm : Form
     {
         private readonly Bitmap desktop;
@@ -780,7 +800,7 @@ namespace ZedSnap
         private readonly ToolTip toolTip = new ToolTip();
         private readonly Dictionary<Tool, ToolbarButton> toolButtons =
             new Dictionary<Tool, ToolbarButton>();
-        private readonly TextBox textEditor = new TextBox();
+        private readonly AnnotationTextBox textEditor = new AnnotationTextBox();
         private readonly ToolbarButton undoButton;
         private readonly ToolbarButton shapeButton;
         private readonly List<Annotation> annotations = new List<Annotation>();
@@ -889,7 +909,9 @@ namespace ZedSnap
             textEditor.BackColor = Color.White;
             textEditor.Width = 220;
             textEditor.KeyDown += TextEditorKeyDown;
-            textEditor.LostFocus += delegate { CommitTextEditor(); };
+            // Leave marks a change of active control inside the capture form.
+            // LostFocus also fires for temporary trips to the Windows input UI.
+            textEditor.Leave += delegate { CommitTextEditor(); };
             Controls.Add(textEditor);
         }
 
@@ -1735,6 +1757,7 @@ namespace ZedSnap
 
         private void TextEditorKeyDown(object sender, KeyEventArgs e)
         {
+            if (textEditor.Composing) return;
             if (e.KeyCode == Keys.Enter)
             {
                 CommitTextEditor();
