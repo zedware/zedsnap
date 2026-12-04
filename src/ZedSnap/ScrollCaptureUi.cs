@@ -699,8 +699,8 @@ namespace ZedSnap
             status.SetBounds(10, 4, Width - 20, 24);
             status.AutoEllipsis = false;
             status.UseMnemonic = false;
-            string family = System.Threading.Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName == "zh"
-                ? "Microsoft YaHei UI" : "Segoe UI";
+            string language = System.Threading.Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName;
+            string family = language == "ja" ? "Meiryo UI" : language == "zh" ? "Microsoft YaHei UI" : "Segoe UI";
             hintFont = new Font(family, 9f, FontStyle.Regular, GraphicsUnit.Point);
             status.Font = hintFont;
             status.Text = Strings.ScrollHint("ScrollSelected");

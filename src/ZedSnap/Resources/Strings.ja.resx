@@ -1,0 +1,96 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Select" xml:space="preserve"><value>範囲を選び直す</value></data>
+  <data name="Shape" xml:space="preserve"><value>図形</value></data>
+  <data name="StraightRectangle" xml:space="preserve"><value>長方形</value></data>
+  <data name="RoundedRectangle" xml:space="preserve"><value>角丸長方形</value></data>
+  <data name="Circle" xml:space="preserve"><value>正円</value></data>
+  <data name="Oval" xml:space="preserve"><value>楕円</value></data>
+  <data name="Arrow" xml:space="preserve"><value>矢印</value></data>
+  <data name="Pen" xml:space="preserve"><value>ペン</value></data>
+  <data name="Text" xml:space="preserve"><value>テキスト</value></data>
+  <data name="Mosaic" xml:space="preserve"><value>モザイク</value></data>
+  <data name="Step" xml:space="preserve"><value>番号付きマーカー</value></data>
+  <data name="Watermark" xml:space="preserve"><value>透かし</value></data>
+  <data name="WatermarkText" xml:space="preserve"><value>透かしの文字</value></data>
+  <data name="Scroll" xml:space="preserve"><value>スクロールキャプチャ</value></data>
+  <data name="ScrollArm" xml:space="preserve"><value>選択範囲内をクリックするとスクロールが始まります</value></data>
+  <data name="ScrollArmed" xml:space="preserve"><value>選択範囲内をクリック</value></data>
+  <data name="ScrollStart" xml:space="preserve"><value>スクロール開始</value></data>
+  <data name="ScrollContinue" xml:space="preserve"><value>スクロール再開</value></data>
+  <data name="ScrollPause" xml:space="preserve"><value>一時停止</value></data>
+  <data name="ScrollSelected" xml:space="preserve"><value>準備完了。Space で開始・一時停止、Enter で完了、Esc で戻ります。</value></data>
+  <data name="ScrollEnd" xml:space="preserve"><value>末尾に到達しました。保存するか、キャプチャを完了してください。</value></data>
+  <data name="ScrollBottom" xml:space="preserve"><value>選択範囲より下の残りの行を取り込んでいます…</value></data>
+  <data name="ScrollStopped" xml:space="preserve"><value>一時停止中です。保存、完了、またはスクロールの再開を選べます。</value></data>
+  <data name="ScrollNoMovement" xml:space="preserve"><value>スクロールを検出できませんでした。スクロール可能な領域を選ぶか、手動でスクロールしてから再開してください。</value></data>
+  <data name="ScrollSendFailed" xml:space="preserve"><value>このウィンドウをスクロールできません。管理者権限で実行されているか、応答していない可能性があります。</value></data>
+  <data name="ScrollRunning" xml:space="preserve"><value>自動キャプチャ中 · Space で一時停止</value></data>
+  <data name="ScrollCalibrating" xml:space="preserve"><value>スクロール幅を測定中 · Space で一時停止</value></data>
+  <data name="ScrollPreviewAction" xml:space="preserve"><value>プレビューを開く</value></data>
+  <data name="ScrollAnnotations" xml:space="preserve"><value>スクロールキャプチャには現在の注釈が含まれません。続けますか？</value></data>
+  <data name="ScrollSmall" xml:space="preserve"><value>幅 80 ピクセル、高さ 100 ピクセル以上の範囲を選択してください。</value></data>
+  <data name="ScrollReady" xml:space="preserve"><value>ゆっくり下にスクロールし、その都度少し待ってください</value></data>
+  <data name="ScrollWaiting" xml:space="preserve"><value>ページの表示が安定するのを待っています…</value></data>
+  <data name="ScrollPaused" xml:space="preserve"><value>一時停止中。元のウィンドウとスクロール位置に戻してください。</value></data>
+  <data name="ScrollMismatch" xml:space="preserve"><value>画像をつなぎ合わせられません。最後に取り込んだ位置まで戻り、少しずつスクロールして再開してください。それでも画像が重ならない場合は、選択範囲を縦に広げてください。</value></data>
+  <data name="ScrollLimit" xml:space="preserve"><value>画像サイズの上限に達しました。プレビューには取り込み済みの部分が表示されます。</value></data>
+  <data name="ScrollHotkey" xml:space="preserve"><value>Space、Enter、Esc を登録できません。他のキャプチャツールを閉じてから再試行してください。</value></data>
+  <data name="ScrollTarget" xml:space="preserve"><value>同じウィンドウ内で、画面に表示されているスクロール可能な範囲を選択してください。</value></data>
+  <data name="ScrollFinish" xml:space="preserve"><value>プレビュー (Enter)</value></data>
+  <data name="ScrollBack" xml:space="preserve"><value>戻る (Esc)</value></data>
+  <data name="ScrollPreview" xml:space="preserve"><value>スクロールキャプチャのプレビュー</value></data>
+  <data name="ScrollPartial" xml:space="preserve"><value>一部を取り込めませんでした。コピーまたは保存する前に画像を確認してください。</value></data>
+  <data name="Undo" xml:space="preserve"><value>元に戻す (Ctrl+Z)</value></data>
+  <data name="Save" xml:space="preserve"><value>保存</value></data>
+  <data name="Forward" xml:space="preserve"><value>連絡先またはグループに送信</value></data>
+  <data name="Done" xml:space="preserve"><value>完了 (Enter)</value></data>
+  <data name="Cancel" xml:space="preserve"><value>キャンセル (Esc)</value></data>
+  <data name="ImageFilter" xml:space="preserve"><value>PNG 画像 (*.png)|*.png|JPEG 画像 (*.jpg)|*.jpg</value></data>
+  <data name="ClipboardUnavailable" xml:space="preserve"><value>クリップボードを使用できません。</value></data>
+  <data name="Color" xml:space="preserve"><value>色</value></data>
+  <data name="Thickness" xml:space="preserve"><value>線の太さ</value></data>
+  <data name="FontSize" xml:space="preserve"><value>文字サイズ</value></data>
+  <data name="Bold" xml:space="preserve"><value>太字</value></data>
+  <data name="MosaicSize" xml:space="preserve"><value>モザイクの粒度</value></data>
+  <data name="StepSize" xml:space="preserve"><value>番号マーカーのサイズ</value></data>
+  <data name="AppTitle" xml:space="preserve"><value>ZedSnap 画面キャプチャ</value></data>
+  <data name="InvalidScrollBounds" xml:space="preserve"><value>スクロール範囲が無効です。</value></data>
+  <data name="NoCapturedFrames" xml:space="preserve"><value>キャプチャした画像がありません。</value></data>
+  <data name="CaptureFailed" xml:space="preserve"><value>キャプチャできませんでした。</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>画像を保存できませんでした。</value></data>
+  <data name="ImageDimensions" xml:space="preserve"><value>{0} × {1}</value></data>
+  <data name="ScrollPreviewTitle" xml:space="preserve"><value>スクロールキャプチャのプレビュー — {0} × {1}</value></data>
+  <data name="ShapeTooltip" xml:space="preserve"><value>{0}：{1}</value></data>
+  <data name="MosaicColor" xml:space="preserve"><value>カラー</value></data>
+  <data name="MosaicBlackWhite" xml:space="preserve"><value>白黒</value></data>
+  <data name="Ocr" xml:space="preserve"><value>文字を抽出 (OCR)</value></data>
+  <data name="Pin" xml:space="preserve"><value>画像をピン留め</value></data>
+  <data name="ClosePin" xml:space="preserve"><value>ピン留めした画像を閉じる</value></data>
+  <data name="PinCopy" xml:space="preserve"><value>コピー</value></data>
+  <data name="PinSaveAs" xml:space="preserve"><value>名前を付けて保存…</value></data>
+  <data name="PinClose" xml:space="preserve"><value>閉じる</value></data>
+  <data name="PinCloseAll" xml:space="preserve"><value>すべて閉じる</value></data>
+  <data name="PinOriginalSize" xml:space="preserve"><value>元のサイズに戻す</value></data>
+  <data name="TrayCapture" xml:space="preserve"><value>範囲を選んでキャプチャ</value></data>
+  <data name="TrayPaste" xml:space="preserve"><value>クリップボードの画像をピン留め</value></data>
+  <data name="TrayKeys" xml:space="preserve"><value>ショートカットキー…</value></data>
+  <data name="TrayOpen" xml:space="preserve"><value>ZedSnap を開く</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>終了</value></data>
+  <data name="TrayUnavailable" xml:space="preserve"><value>ショートカットキー（{0}）を使用できません。別のキーを選ぶか、他のアプリで割り当てを解除してください。</value></data>
+  <data name="TrayRecord" xml:space="preserve"><value>入力欄を選び、使いたいキーを押してください。ファンクションキー、Print Screen、または Ctrl・Alt・Shift と英字や数字の組み合わせを登録できます。</value></data>
+  <data name="TrayDuplicate" xml:space="preserve"><value>操作ごとに異なるショートカットキーを指定してください。</value></data>
+  <data name="TrayNoImage" xml:space="preserve"><value>先に画像をクリップボードにコピーしてください。</value></data>
+  <data name="TrayLanguage" xml:space="preserve"><value>言語</value></data>
+  <data name="TraySystemLanguage" xml:space="preserve"><value>システムの既定</value></data>
+  <data name="ScrollSelectedHint" xml:space="preserve"><value>Space で開始・一時停止 · Enter で完了 · Esc で戻る</value></data>
+  <data name="ScrollMismatchHint" xml:space="preserve"><value>最後に取り込んだ行まで戻って再試行してください。</value></data>
+  <data name="ScrollNoMovementHint" xml:space="preserve"><value>手動でスクロールしてから再開してください。</value></data>
+  <data name="ScrollHotkeyHint" xml:space="preserve"><value>キーを登録できません。他のキャプチャツールを閉じてください。</value></data>
+  <data name="ScrollLimitHint" xml:space="preserve"><value>サイズ上限に達しました。取り込み済みの部分を確認してください。</value></data>
+  <data name="ScrollSendFailedHint" xml:space="preserve"><value>このウィンドウをスクロールできません。</value></data>
+</root>
