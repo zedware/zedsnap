@@ -59,6 +59,22 @@ cancelled or saved to a file without copying. When launched with `--enable-forwa
 the toolbar also shows a send button. It copies the image and exits with code `4`
 so the host application can open its recipient picker. Other values indicate failure.
 
+## Portable package
+
+From the repository root, run:
+
+```powershell
+python packaging/build_package.py
+```
+
+The script builds from source, extracts the ZIP, compares every packaged file
+with the build, and runs the extracted executable's self-test. It writes
+`ZedSnap-windows-x86-standalone-YYYYMMDD.zip` and its `.sha256` checksum to
+`packaging\dist`. Use `--release-id YYYYMMDD-2` for another build on the same day.
+
+Extract the entire ZIP into one folder and double-click `zedsnap.exe`. Keep
+the language folders beside the executable.
+
 ## Test
 
 ```powershell
