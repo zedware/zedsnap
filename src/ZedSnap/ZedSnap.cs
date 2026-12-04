@@ -9,6 +9,19 @@ using System.Windows.Forms;
 
 namespace ZedSnap
 {
+    internal static class CapturePalette
+    {
+        internal static readonly Color Surface = Color.FromArgb(247, 250, 252);
+        internal static readonly Color Ink = Color.FromArgb(34, 58, 72);
+        internal static readonly Color Accent = Color.FromArgb(24, 105, 136);
+        internal static readonly Color Outline = Color.FromArgb(53, 155, 191);
+        internal static readonly Color Selected = Color.FromArgb(219, 239, 246);
+        internal static readonly Color Divider = Color.FromArgb(177, 199, 210);
+        internal static readonly Color HintText = Color.FromArgb(221, 247, 255);
+        internal static readonly Color Cancel = Color.FromArgb(174, 65, 56);
+        internal static readonly Color Done = Color.FromArgb(32, 116, 87);
+    }
+
     internal enum Tool
     {
         Select,
@@ -66,8 +79,8 @@ namespace ZedSnap
             Margin = new Padding(2, 0, 2, 0);
             FlatStyle = FlatStyle.Flat;
             FlatAppearance.BorderSize = 0;
-            BackColor = Color.White;
-            ForeColor = Color.FromArgb(17, 24, 39);
+            BackColor = CapturePalette.Surface;
+            ForeColor = CapturePalette.Ink;
             TabStop = false;
         }
 
@@ -89,9 +102,8 @@ namespace ZedSnap
         {
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
             var iconColor = GetIconColor(Icon, Enabled);
-            var fill = !Enabled ? Color.White :
-                Selected ? BlendWithWhite(iconColor, 0.86f) :
-                hovered ? BlendWithWhite(iconColor, 0.94f) : Color.White;
+            var fill = Selected && Enabled ? CapturePalette.Selected :
+                hovered && Enabled ? Color.FromArgb(232, 243, 248) : BackColor;
             using (var brush = new SolidBrush(fill))
             using (var path = RoundedRectangle(new Rectangle(1, 1, Width - 2, Height - 2), 6))
             {
@@ -102,36 +114,16 @@ namespace ZedSnap
 
         private static Color GetIconColor(ToolbarIcon icon, bool enabled)
         {
-            if (!enabled) return Color.FromArgb(211, 216, 223);
+            if (!enabled) return CapturePalette.Divider;
             switch (icon)
             {
-                case ToolbarIcon.Select: return Color.FromArgb(22, 129, 255);
-                case ToolbarIcon.Rectangle: return Color.FromArgb(47, 128, 237);
-                case ToolbarIcon.RoundedRectangle:
-                case ToolbarIcon.Circle:
-                case ToolbarIcon.Oval: return Color.FromArgb(0, 166, 166);
-                case ToolbarIcon.Arrow: return Color.FromArgb(245, 158, 11);
-                case ToolbarIcon.Pen: return Color.FromArgb(233, 75, 119);
-                case ToolbarIcon.Mosaic: return Color.FromArgb(124, 92, 252);
-                case ToolbarIcon.Text: return Color.FromArgb(37, 99, 235);
-                case ToolbarIcon.Step: return Color.FromArgb(217, 70, 239);
-                case ToolbarIcon.Watermark: return Color.FromArgb(8, 145, 178);
-                case ToolbarIcon.Scroll: return Color.FromArgb(16, 160, 125);
-                case ToolbarIcon.Preview: return Color.FromArgb(47, 128, 237);
-                case ToolbarIcon.Undo: return Color.FromArgb(100, 116, 139);
-                case ToolbarIcon.Save: return Color.FromArgb(14, 165, 233);
-                case ToolbarIcon.Cancel: return Color.FromArgb(255, 77, 45);
-                case ToolbarIcon.Done: return Color.FromArgb(0, 180, 42);
-                default: return Color.FromArgb(17, 24, 39);
+                case ToolbarIcon.Cancel: return CapturePalette.Cancel;
+                case ToolbarIcon.Done: return CapturePalette.Done;
+                case ToolbarIcon.Pin:
+                case ToolbarIcon.Save:
+                case ToolbarIcon.Scroll: return CapturePalette.Accent;
+                default: return CapturePalette.Ink;
             }
-        }
-
-        private static Color BlendWithWhite(Color color, float whiteRatio)
-        {
-            return Color.FromArgb(
-                (int)(color.R * (1 - whiteRatio) + 255 * whiteRatio),
-                (int)(color.G * (1 - whiteRatio) + 255 * whiteRatio),
-                (int)(color.B * (1 - whiteRatio) + 255 * whiteRatio));
         }
 
         private static void DrawIcon(Graphics graphics, ToolbarIcon icon, Rectangle bounds,
@@ -302,7 +294,7 @@ namespace ZedSnap
             Padding = new Padding(5, 2, 5, 2);
             Visible = false;
             WrapContents = false;
-            BackColor = Color.White;
+            BackColor = CapturePalette.Surface;
         }
 
         protected override void OnSizeChanged(EventArgs e)
@@ -328,7 +320,7 @@ namespace ZedSnap
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            using (var pen = new Pen(Color.FromArgb(221, 225, 230), 1))
+            using (var pen = new Pen(CapturePalette.Divider, 1))
             {
                 e.Graphics.DrawLine(pen, Width / 2, 8, Width / 2, Height - 8);
             }
@@ -347,7 +339,7 @@ namespace ZedSnap
         protected override void OnPaint(PaintEventArgs e)
         {
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            using (var brush = new SolidBrush(Color.FromArgb(100, 116, 139)))
+            using (var brush = new SolidBrush(CapturePalette.Accent))
             {
                 for (var y = 8; y <= 22; y += 7)
                 {
@@ -377,11 +369,11 @@ namespace ZedSnap
             var bounds = new Rectangle(6, 6, 16, 16);
             if (Selected)
             {
-                using (var selected = new Pen(Color.FromArgb(22, 129, 255), 2))
+                using (var selected = new Pen(CapturePalette.Accent, 2))
                     e.Graphics.DrawEllipse(selected, 3, 3, 22, 22);
             }
             using (var fill = new SolidBrush(Value))
-            using (var outline = new Pen(Color.FromArgb(190, 198, 208), 1))
+            using (var outline = new Pen(CapturePalette.Divider, 1))
             {
                 e.Graphics.FillEllipse(fill, bounds);
                 e.Graphics.DrawEllipse(outline, bounds);
@@ -400,8 +392,8 @@ namespace ZedSnap
             Margin = new Padding(1, 0, 1, 0);
             FlatStyle = FlatStyle.Flat;
             FlatAppearance.BorderSize = 0;
-            BackColor = Color.White;
-            ForeColor = Color.FromArgb(51, 65, 85);
+            BackColor = CapturePalette.Surface;
+            ForeColor = CapturePalette.Ink;
             Font = new Font("Segoe UI", 11, FontStyle.Regular, GraphicsUnit.Pixel);
             TabStop = false;
             Cursor = Cursors.Hand;
@@ -410,7 +402,7 @@ namespace ZedSnap
         protected override void OnPaint(PaintEventArgs e)
         {
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            var fill = Selected ? Color.FromArgb(230, 241, 255) : BackColor;
+            var fill = Selected ? CapturePalette.Selected : BackColor;
             using (var brush = new SolidBrush(fill))
             using (var path = ToolbarButton.RoundedRectangle(
                 new Rectangle(1, 2, Width - 2, Height - 4), 5))
@@ -418,7 +410,7 @@ namespace ZedSnap
                 e.Graphics.FillPath(brush, path);
             }
             TextRenderer.DrawText(e.Graphics, Text, Font, ClientRectangle,
-                Selected ? Color.FromArgb(22, 129, 255) : ForeColor,
+                Selected ? CapturePalette.Accent : ForeColor,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
                 TextFormatFlags.NoPadding);
         }
@@ -663,7 +655,7 @@ namespace ZedSnap
             Margin = new Padding(1, 0, 1, 0);
             FlatStyle = FlatStyle.Flat;
             FlatAppearance.BorderSize = 0;
-            BackColor = Color.White;
+            BackColor = CapturePalette.Surface;
             TabStop = false;
             Cursor = Cursors.Hand;
         }
@@ -673,13 +665,13 @@ namespace ZedSnap
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
             if (Selected)
             {
-                using (var fill = new SolidBrush(Color.FromArgb(230, 241, 255)))
+                using (var fill = new SolidBrush(CapturePalette.Selected))
                 using (var background = ToolbarButton.RoundedRectangle(
                     new Rectangle(1, 2, Width - 2, Height - 4), 5))
                     e.Graphics.FillPath(fill, background);
             }
 
-            var color = Selected ? Color.FromArgb(22, 129, 255) : Color.FromArgb(51, 65, 85);
+            var color = Selected ? CapturePalette.Accent : CapturePalette.Ink;
             using (var pen = new Pen(color, 1.8f))
             {
                 pen.StartCap = LineCap.Round;
@@ -1607,7 +1599,7 @@ namespace ZedSnap
 
             using (var outside = new Region(ClientRectangle))
             using (var shade = new SolidBrush(Color.FromArgb(105, Color.Black)))
-            using (var border = new Pen(Color.FromArgb(44, 137, 255), 1))
+            using (var border = new Pen(CapturePalette.Outline, 1))
             {
                 outside.Exclude(selection);
                 e.Graphics.FillRegion(shade, outside);
@@ -1671,7 +1663,7 @@ namespace ZedSnap
                 new Point(selection.Right, selection.Bottom)
             };
             using (var fill = new SolidBrush(Color.White))
-            using (var outline = new Pen(Color.FromArgb(44, 137, 255), 1))
+            using (var outline = new Pen(CapturePalette.Outline, 1))
             {
                 foreach (var point in points)
                 {
@@ -1697,13 +1689,13 @@ namespace ZedSnap
                     graphics.FillPath(shadowBrush, shadowPath);
                 }
                 using (var path = ToolbarButton.RoundedRectangle(box, 8))
-                using (var brush = new SolidBrush(Color.White))
+                using (var brush = new SolidBrush(CapturePalette.Ink))
                 {
                     graphics.FillPath(brush, path);
                 }
                 TextRenderer.DrawText(graphics, sizeText, font,
                     new Rectangle(box.Left + 12, box.Top + 5, textSize.Width, textSize.Height),
-                    Color.FromArgb(17, 24, 39), TextFormatFlags.NoPadding);
+                    CapturePalette.HintText, TextFormatFlags.NoPadding);
             }
         }
 
@@ -2024,7 +2016,7 @@ namespace ZedSnap
         {
             e.Graphics.Clear(Color.White);
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            using (var pen = new Pen(Color.FromArgb(255, 77, 45), 2))
+            using (var pen = new Pen(CapturePalette.Cancel, 2))
             {
                 pen.StartCap = LineCap.Round;
                 pen.EndCap = LineCap.Round;
@@ -2075,7 +2067,7 @@ namespace ZedSnap
             closeButton.Location = new Point(ClientSize.Width - 28, 4);
             closeButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             closeButton.BackColor = Color.White;
-            closeButton.ForeColor = Color.FromArgb(255, 77, 45);
+            closeButton.ForeColor = CapturePalette.Cancel;
             closeButton.FlatStyle = FlatStyle.Flat;
             closeButton.FlatAppearance.BorderSize = 0;
             closeButton.TabStop = false;
@@ -2175,7 +2167,7 @@ namespace ZedSnap
             e.Graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
             e.Graphics.DrawImage(image, new Rectangle(new Point(1, 1), displaySize),
                 new Rectangle(Point.Empty, image.Size), GraphicsUnit.Pixel);
-            using (var border = new Pen(Color.FromArgb(180, 175, 245)))
+            using (var border = new Pen(CapturePalette.Outline))
                 e.Graphics.DrawRectangle(border, 0, 0, ClientSize.Width - 1, ClientSize.Height - 1);
             base.OnPaint(e);
         }
