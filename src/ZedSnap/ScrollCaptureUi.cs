@@ -491,8 +491,7 @@ namespace ZedSnap
             ShowInTaskbar = false;
             TopMost = true;
             AutoScaleMode = AutoScaleMode.None;
-            BackColor = CapturePalette.Surface;
-            ForeColor = CapturePalette.Ink;
+            BackColor = Color.White;
             DoubleBuffered = true;
         }
         protected override bool ShowWithoutActivation { get { return true; } }
@@ -515,7 +514,7 @@ namespace ZedSnap
             var border = new Region(ClientRectangle);
             border.Exclude(new Rectangle(3, 3, area.Width, area.Height));
             Region = border;
-            BackColor = CapturePalette.Outline;
+            BackColor = Color.FromArgb(22, 129, 255);
         }
     }
 
@@ -710,7 +709,7 @@ namespace ZedSnap
             status.Text = Strings.ScrollHint("ScrollSelected");
             tips.SetToolTip(status, Strings.Get("ScrollSelected"));
             var bar = new FlowLayoutPanel { Location = new Point(4, 32), Size = new Size(412, 40),
-                WrapContents = false, Padding = new Padding(4, 2, 4, 2), BackColor = CapturePalette.Surface };
+                WrapContents = false, Padding = new Padding(4, 2, 4, 2), BackColor = Color.White };
             var grip = new ToolbarGrip();
             grip.MouseDown += delegate(object sender, MouseEventArgs e)
             {
@@ -733,8 +732,8 @@ namespace ZedSnap
             start.Size = new Size(190, 32);
             start.FlatStyle = FlatStyle.Flat;
             start.FlatAppearance.BorderSize = 0;
-            start.BackColor = CapturePalette.Selected;
-            start.ForeColor = CapturePalette.Accent;
+            start.BackColor = Color.FromArgb(232, 242, 250);
+            start.ForeColor = Color.FromArgb(16, 120, 99);
             start.Text = "▶  " + Strings.Get("ScrollStart");
             start.Click += delegate { ToggleRunning(); };
             bar.Controls.Add(grip);

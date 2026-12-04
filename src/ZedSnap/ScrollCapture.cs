@@ -353,9 +353,9 @@ namespace ZedSnap
             MinimumSize = new Size(540, 360);
             ShowInTaskbar = false;
             TopMost = true;
-            var canvas = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Color.FromArgb(226, 235, 240) };
+            var canvas = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Color.FromArgb(232, 236, 240) };
             canvas.Controls.Add(new PictureBox { Image = image, Size = image.Size, SizeMode = PictureBoxSizeMode.Normal });
-            var bar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 44, Padding = new Padding(6), BackColor = CapturePalette.Surface };
+            var bar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 44, Padding = new Padding(6), BackColor = Color.White };
             var save = new Button { Text = Strings.Get("Save"), Width = 120, Height = 30 };
             var copy = new Button { Text = Strings.Get("Done"), Width = 150, Height = 30 };
             var back = new Button { Text = Strings.Get("ScrollBack"), Width = 130, Height = 30, DialogResult = DialogResult.Cancel };
