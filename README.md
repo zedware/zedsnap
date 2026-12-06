@@ -11,6 +11,13 @@ also runs under WoW64 on 64-bit Windows.
 The Mosaic tool offers Color (default) and Black & white (grayscale) modes beside
 the block-size controls. Each drawn mosaic keeps its chosen mode.
 
+Drag any selection edge or corner to resize the capture, including while an
+annotation tool is active. The border has an 8-pixel hit area on either side and
+shows the corresponding resize cursor. Resizing preserves annotations and the
+active tool. New selections stay in Select mode: hover inside the region for the
+four-way arrow cursor, then drag to move it within the desktop bounds. Choose an
+annotation tool to draw; return to Select to move the region or choose a new one.
+
 ## Build
 
 Run from Windows PowerShell:
@@ -85,7 +92,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\test.ps1
 
 The suite checks localization fallback, adaptive scrolling, pixel-exact stitching,
 ambiguity rejection, capture limits, native scrollbar targeting and pointer
-parking, then builds and self-tests the executable. Interactive fixtures remain
+parking, then builds and self-tests the executable. Selection tests cover default
+movement, toolbar tool switching, replacement selections, edge/corner resizing,
+cursor feedback, annotation preservation, and desktop bounds. Interactive fixtures remain
 available through switches on `tests\screenshot-scroll.test.ps1`.
 
 ## Integration contract

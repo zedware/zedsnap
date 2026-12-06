@@ -11,6 +11,17 @@ if ($selfTest.ExitCode -ne 0) {
     throw "ZedSnap executable self-test failed with exit code $($selfTest.ExitCode)."
 }
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework\v4.0.30319\csc.exe'
+$selectionTests = Join-Path $PSScriptRoot 'artifacts\tests\SelectionResizeTests.exe'
+& $compiler /nologo /target:exe /platform:x86 /reference:System.Drawing.dll /reference:System.Windows.Forms.dll "/out:$selectionTests" `
+    (Join-Path $PSScriptRoot 'tests\SelectionResizeTests.cs')
+if ($LASTEXITCODE -ne 0) { throw 'Selection resize test compilation failed.' }
+& $selectionTests (Join-Path $PSScriptRoot 'artifacts\runtime\zedsnap.exe')
+if ($LASTEXITCODE -ne 0) { throw 'Selection resize tests failed.' }
+$interactionTests = Join-Path $PSScriptRoot 'artifacts\tests\SelectionInteractionTests.exe'
+& $compiler /nologo /target:exe /platform:x86 /reference:System.Drawing.dll /reference:System.Windows.Forms.dll "/out:$interactionTests" (Join-Path $PSScriptRoot 'tests\SelectionInteractionTests.cs')
+if ($LASTEXITCODE -ne 0) { throw 'Selection interaction test compilation failed.' }
+& $interactionTests (Join-Path $PSScriptRoot 'artifacts\runtime\zedsnap.exe')
+if ($LASTEXITCODE -ne 0) { throw 'Selection interaction tests failed.' }
 $imeTests = Join-Path $PSScriptRoot 'artifacts\tests\AnnotationImeTests.exe'
 & $compiler /nologo /target:exe /platform:x86 /reference:System.Drawing.dll /reference:System.Windows.Forms.dll "/out:$imeTests" `
     (Join-Path $PSScriptRoot 'tests\AnnotationImeTests.cs')
