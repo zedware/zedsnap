@@ -33,10 +33,13 @@ def build_package(release_id):
              str(ROOT / "build.ps1"), "-OutputDirectory", str(stage)],
             cwd=ROOT, check=True,
         )
-        for doc in ("README.md", "LICENSE", "THIRD_PARTY_NOTICES.md"):
+        guides = ["README.md", "README.zh-CN.md", "README.zh-TW.md", "README.ja-JP.md"]
+        for guide in guides:
+            shutil.copyfile(ROOT / "runtime-docs" / guide, stage / guide)
+        for doc in ("LICENSE", "THIRD_PARTY_NOTICES.md"):
             shutil.copyfile(ROOT / doc, stage / doc)
 
-        files = ["zedsnap.exe", "zedsnap.exe.config", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md"]
+        files = ["zedsnap.exe", "zedsnap.exe.config", *guides, "LICENSE", "THIRD_PARTY_NOTICES.md"]
         for source in sorted((ROOT / "src/ZedSnap/Resources").glob("Strings.*.resx")):
             culture = source.stem.split(".", 1)[1]
             files.append(f"{culture}/zedsnap.resources.dll")
