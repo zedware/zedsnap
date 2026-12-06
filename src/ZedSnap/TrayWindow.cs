@@ -16,12 +16,12 @@ namespace ZedSnap
         private readonly Icon windowIcon;
         private readonly Icon trayIcon;
         private readonly NotifyIcon tray = new NotifyIcon();
-        private readonly ContextMenuStrip menu = new ContextMenuStrip();
+        private readonly ContextMenu menu = new ContextMenu();
         private readonly string[] actions = new string[2];
         private readonly Button settings = new Button();
-        private readonly ToolStripMenuItem open = new ToolStripMenuItem();
-        private readonly ToolStripMenuItem exit = new ToolStripMenuItem();
-        private readonly ToolStripMenuItem language = new ToolStripMenuItem();
+        private readonly MenuItem open = new MenuItem();
+        private readonly MenuItem exit = new MenuItem();
+        private readonly MenuItem language = new MenuItem();
         private readonly string systemLocale;
         private string selectedLocale;
         private readonly Button[] buttons = new Button[2];
@@ -79,7 +79,7 @@ namespace ZedSnap
                 button.Click += delegate { Act(index); };
                 buttons[i] = button;
                 Controls.Add(button);
-                menu.Items.Add(actions[i], null, delegate { Act(index); });
+                menu.MenuItems.Add(new MenuItem("", delegate { Act(index); }));
             }
             settings.FlatStyle = FlatStyle.Flat;
             settings.Location = new Point(22, 113);
@@ -90,10 +90,10 @@ namespace ZedSnap
             status.SetBounds(22, 150, 316, 42);
             status.ForeColor = Color.FromArgb(143, 66, 25);
             Controls.Add(status);
-            menu.Items.Add(new ToolStripSeparator());
+            menu.MenuItems.Add("-");
             open.Click += delegate { RestoreWindow(); };
             exit.Click += delegate { exiting = true; Close(); };
-            menu.Items.AddRange(new ToolStripItem[] { open, language, exit });
+            menu.MenuItems.AddRange(new MenuItem[] { open, language, exit });
             AddLanguage("", "");
             AddLanguage("en", "English");
             AddLanguage("zh-CN", "简体中文");
@@ -103,8 +103,8 @@ namespace ZedSnap
             trayIcon = new Icon(windowIcon, SystemInformation.SmallIconSize);
             tray.Icon = trayIcon;
             tray.Text = Text;
-            tray.ContextMenuStrip = menu;
-            tray.DoubleClick += delegate { RestoreWindow(); };
+            tray.ContextMenu = menu;
+            tray.MouseDoubleClick += delegate(object sender, MouseEventArgs e) { if (e.Button == MouseButtons.Left) RestoreWindow(); };
             tray.Visible = true;
             try
             {
@@ -125,7 +125,7 @@ namespace ZedSnap
 
         private void AddLanguage(string choice, string name)
         {
-            var item = new ToolStripMenuItem(name) { Tag = choice };
+            var item = new MenuItem(name) { Tag = choice };
             item.Click += delegate
             {
                 try { Registry.SetValue(SettingsPath, "Language", choice); }
@@ -134,7 +134,7 @@ namespace ZedSnap
                 ApplyCulture();
                 RefreshLanguage();
             };
-            language.DropDownItems.Add(item);
+            language.MenuItems.Add(item);
         }
 
         private void ApplyCulture()
@@ -150,13 +150,13 @@ namespace ZedSnap
             open.Text = Strings.Get("TrayOpen");
             exit.Text = Strings.Get("TrayExit");
             language.Text = Strings.Get("TrayLanguage");
-            foreach (ToolStripMenuItem item in language.DropDownItems)
+            foreach (MenuItem item in language.MenuItems)
             {
                 string locale = (string)item.Tag;
                 if (locale == "") item.Text = Strings.Get("TraySystemLanguage");
                 item.Checked = String.Equals(locale, selectedLocale ?? "", StringComparison.OrdinalIgnoreCase);
             }
-            for (int i = 0; i < actions.Length; i++) menu.Items[i].Text = actions[i];
+
             UpdateShortcutLabels();
         }
 
@@ -207,7 +207,7 @@ namespace ZedSnap
                 string label = NameOf(keys[i]);
                 if (!registered[i]) missing += (missing.Length == 0 ? "" : ", ") + label;
                 buttons[i].Text = actions[i] + "     " + label;
-                ((ToolStripMenuItem)menu.Items[i]).ShortcutKeyDisplayString = label;
+                menu.MenuItems[i].Text = actions[i] + "\t" + label;
             }
             status.Text = missing.Length == 0 ? "" : Strings.Format("TrayUnavailable", missing);
             return status.Text;

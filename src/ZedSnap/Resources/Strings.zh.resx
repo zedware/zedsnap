@@ -94,4 +94,6 @@
   <data name="ScrollHotkeyHint" xml:space="preserve"><value>快捷键不可用，请关闭其他截图工具。</value></data>
   <data name="ScrollLimitHint" xml:space="preserve"><value>已达大小上限，可预览已截取的部分。</value></data>
   <data name="ScrollSendFailedHint" xml:space="preserve"><value>无法滚动此窗口。</value></data>
+  <data name="SheetCaptureChoice" xml:space="preserve"><value>要截取整张工作表的已用区域吗？选择“否”可仅滚动截取选区。</value></data>
+  <data name="SheetViewUnavailable" xml:space="preserve"><value>无法在图像大小限制内截取此工作表。请使用单一可见窗格，或截取较小区域。</value></data>
 </root>

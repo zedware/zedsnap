@@ -93,4 +93,6 @@
   <data name="ScrollHotkeyHint" xml:space="preserve"><value>キーを登録できません。他のキャプチャツールを閉じてください。</value></data>
   <data name="ScrollLimitHint" xml:space="preserve"><value>サイズ上限に達しました。取り込み済みの部分を確認してください。</value></data>
   <data name="ScrollSendFailedHint" xml:space="preserve"><value>このウィンドウをスクロールできません。</value></data>
+  <data name="SheetCaptureChoice" xml:space="preserve"><value>ワークシートの使用範囲全体を撮影しますか？ 選択範囲だけをスクロール撮影する場合は「いいえ」を選んでください。</value></data>
+  <data name="SheetViewUnavailable" xml:space="preserve"><value>このワークシートを画像サイズの上限内で撮影できません。ウィンドウ枠の分割や固定を解除するか、範囲を小さくしてください。</value></data>
 </root>

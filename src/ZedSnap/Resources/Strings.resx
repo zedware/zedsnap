@@ -94,4 +94,6 @@
   <data name="ScrollHotkeyHint" xml:space="preserve"><value>Shortcuts unavailable. Close other capture tools.</value></data>
   <data name="ScrollLimitHint" xml:space="preserve"><value>Size limit reached. Preview the captured portion.</value></data>
   <data name="ScrollSendFailedHint" xml:space="preserve"><value>Unable to scroll this window.</value></data>
+  <data name="SheetCaptureChoice" xml:space="preserve"><value>Capture the entire used worksheet? Choose No to scroll only the selected area.</value></data>
+  <data name="SheetViewUnavailable" xml:space="preserve"><value>Unable to capture this worksheet within the image limits. Use a single visible worksheet pane or capture a smaller region.</value></data>
 </root>

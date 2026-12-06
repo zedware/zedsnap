@@ -35,7 +35,7 @@ $resources = & (Join-Path $sourceRoot 'build-resources.ps1') `
     -IntermediateDirectory (Join-Path $PSScriptRoot 'artifacts\obj\resources') `
     -OutputDirectory $outputRoot -AssemblyName $AssemblyName -Compiler $compiler
 
-& $compiler /nologo /target:winexe "/win32icon:$(Join-Path $sourceRoot 'ZedSnap.ico')" /platform:x86 /optimize+ `
+& $compiler /nologo /target:winexe "/win32icon:$(Join-Path $sourceRoot 'Tray.ico')" /platform:x86 /optimize+ `
     "/win32manifest:$(Join-Path $sourceRoot 'ZedSnap.manifest')" `
     /reference:System.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll `
     /reference:Microsoft.CSharp.dll `
@@ -47,7 +47,7 @@ $resources = & (Join-Path $sourceRoot 'build-resources.ps1') `
     (Join-Path $sourceRoot 'TrayWindow.cs') (Join-Path $sourceRoot 'ZedSnap.cs') `
     (Join-Path $sourceRoot 'ScrollCapture.cs') `
     (Join-Path $sourceRoot 'ScrollCaptureUi.cs') `
-    (Join-Path $sourceRoot 'ExcelRangeCapture.cs') `
+    (Join-Path $sourceRoot 'ExcelSheetCapture.cs') (Join-Path $sourceRoot 'ExcelRangeCapture.cs') `
     (Join-Path $sourceRoot 'Strings.cs')
 if ($LASTEXITCODE -ne 0) {
     throw "ZedSnap compilation failed with exit code $LASTEXITCODE"
