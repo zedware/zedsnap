@@ -37,7 +37,7 @@ $resources = & (Join-Path $sourceRoot 'build-resources.ps1') `
     "/resource:$resources,ZedSnap.Resources.Strings.resources" (Join-Path $sourceRoot 'Strings.cs') `
     (Join-Path $sourceRoot 'AnnotationInputIndicator.cs') `
     (Join-Path $sourceRoot 'TrayWindow.cs') (Join-Path $sourceRoot 'ZedSnap.cs') `
-    (Join-Path $sourceRoot 'ExcelRangeCapture.cs') `
+    (Join-Path $sourceRoot 'ExcelSheetCapture.cs') (Join-Path $sourceRoot 'ExcelRangeCapture.cs') `
     (Join-Path $sourceRoot 'ScrollCapture.cs') (Join-Path $sourceRoot 'ScrollCaptureUi.cs') `
     (Join-Path $PSScriptRoot 'ScrollCaptureTests.cs')
 if ($LASTEXITCODE -ne 0) { throw 'Scrolling capture test compilation failed.' }

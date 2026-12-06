@@ -1088,6 +1088,10 @@ namespace ZedSnap
                     if (++stableTicks < 2) return;
                     int previousHeight = stitcher.Height;
                     var result = capturingBottom ? stitcher.AppendBottom(frame) : stitcher.Append(frame);
+                    // Excel may hold an intermediate repaint for several timer ticks.
+                    // Retry this frame without scrolling again before reporting a failed join.
+                    if (result == StitchResult.NoOverlap && wheelPending &&
+                        DateTime.UtcNow < unchangedNotBefore.AddMilliseconds(650)) return;
                     if (WaitForScrollResponse(result, wheelPending, DateTime.UtcNow, unchangedNotBefore)) return;
                     if (FrameObserved != null) FrameObserved(frame, result);
                     ResetPending();

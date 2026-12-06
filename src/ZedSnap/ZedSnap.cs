@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -1854,6 +1854,29 @@ namespace ZedSnap
             try
             {
                 Thread.Sleep(150);
+                var center = new Point(area.Left + area.Width / 2, area.Top + area.Height / 2);
+                var root = ScrollNative.RootAt(center);
+                if (ScrollNative.ClassName(root) == "XLMAIN" &&
+                    ScrollNative.ClassName(ScrollNative.WindowFromPoint(center)) == "EXCEL7")
+                {
+                    var choice = MessageBox.Show(Strings.Get("SheetCaptureChoice"), Strings.Get("Scroll"),
+                        MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+                    if (choice == DialogResult.Cancel) return;
+                    if (choice == DialogResult.Yes)
+                    {
+                        using (var image = ExcelSheetCapture.Capture(root))
+                        using (var preview = new ScrollPreviewForm(image, null))
+                        {
+                            if (preview.ShowDialog() == DialogResult.OK)
+                            {
+                                completed = true;
+                                Environment.ExitCode = 0;
+                                Close();
+                            }
+                        }
+                        return;
+                    }
+                }
                 using (var capture = new ScrollCaptureForm(area))
                 {
                     capture.ShowInTaskbar = ShowInTaskbar; // Desktop test runner can expose the same UI.

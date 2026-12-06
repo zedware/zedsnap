@@ -93,4 +93,6 @@
   <data name="ScrollHotkeyHint" xml:space="preserve"><value>無法使用快速鍵，請關閉其他擷取工具。</value></data>
   <data name="ScrollLimitHint" xml:space="preserve"><value>已達大小上限，可預覽已擷取的部分。</value></data>
   <data name="ScrollSendFailedHint" xml:space="preserve"><value>無法捲動此視窗。</value></data>
+  <data name="SheetCaptureChoice" xml:space="preserve"><value>要擷取整張工作表的已使用範圍嗎？選擇「否」可僅捲動擷取選取範圍。</value></data>
+  <data name="SheetViewUnavailable" xml:space="preserve"><value>無法在影像大小限制內擷取此工作表。請使用單一可見窗格，或擷取較小範圍。</value></data>
 </root>

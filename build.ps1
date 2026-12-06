@@ -47,7 +47,7 @@ $resources = & (Join-Path $sourceRoot 'build-resources.ps1') `
     (Join-Path $sourceRoot 'TrayWindow.cs') (Join-Path $sourceRoot 'ZedSnap.cs') `
     (Join-Path $sourceRoot 'ScrollCapture.cs') `
     (Join-Path $sourceRoot 'ScrollCaptureUi.cs') `
-    (Join-Path $sourceRoot 'ExcelRangeCapture.cs') `
+    (Join-Path $sourceRoot 'ExcelSheetCapture.cs') (Join-Path $sourceRoot 'ExcelRangeCapture.cs') `
     (Join-Path $sourceRoot 'Strings.cs')
 if ($LASTEXITCODE -ne 0) {
     throw "ZedSnap compilation failed with exit code $LASTEXITCODE"
