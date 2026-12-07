@@ -465,19 +465,41 @@ internal static class ScrollCaptureTests
         }
     }
 
+    private static void PlaceNativeFixture(Form form, Panel pane)
+    {
+        var work = Screen.PrimaryScreen.WorkingArea;
+        foreach (var location in new[] { new Point(work.Left + 40, work.Top + 40),
+            new Point(Math.Max(work.Left, work.Right - form.Width - 40), Math.Max(work.Top, work.Bottom - form.Height - 40)) })
+        {
+            form.Location = location;
+            form.Show();
+            form.BringToFront();
+            var timer = System.Diagnostics.Stopwatch.StartNew();
+            do
+            {
+                Application.DoEvents();
+                // Probe the fixture's right edge independently of scrollbar discovery.
+                // Even a plain panel owns these pixels when nothing covers it.
+                int inset = SystemInformation.VerticalScrollBarWidth / 2;
+                var edge = form.PointToScreen(new Point(pane.Right - inset, pane.Top + inset));
+                if (ScrollNative.WindowFromPoint(edge) == pane.Handle) return;
+                System.Threading.Thread.Sleep(20);
+            } while (timer.ElapsedMilliseconds < 1000);
+        }
+        throw new Exception("Native fixture setup failed: another window covers the panel edge at both test positions");
+    }
+
     private static void NativeScrollBarParking()
     {
         SetProcessDPIAware();
         Application.EnableVisualStyles();
-        using (var form = new Form { Bounds = new Rectangle(
-            Screen.PrimaryScreen.WorkingArea.Left + 40, Screen.PrimaryScreen.WorkingArea.Top + 40, 500, 420),
+        using (var form = new Form { StartPosition = FormStartPosition.Manual, Size = new Size(500, 420),
             ShowInTaskbar = false, TopMost = true })
         using (var pane = new Panel { Bounds = new Rectangle(20, 20, 360, 300),
             AutoScroll = true, AutoScrollMinSize = new Size(0, 1200) })
         {
             form.Controls.Add(pane);
-            form.Show(); // Test-owned fixture; never move the real pointer.
-            Application.DoEvents();
+            PlaceNativeFixture(form, pane);
             var viewport = ScrollNative.ClientArea(pane.Handle);
             var target = ScrollTarget.FromWindow(form.Handle, new Point(viewport.Left + 30, viewport.Top + 30));
             Point point;
@@ -492,7 +514,14 @@ internal static class ScrollCaptureTests
             Check(ScrollTarget.ShouldDisableSemanticLine(true, StitchResult.Unchanged, false) &&
                 !ScrollTarget.ShouldDisableSemanticLine(true, StitchResult.Unchanged, true),
                 "ignored semantic movement falls back to wheel unless already at bottom");
-            Check(target.TryScrollBarPoint(out point), "discover actual nonclient vertical scrollbar");
+            if (!target.TryScrollBarPoint(out point))
+            {
+                ScrollNative.ScrollBarInfo info;
+                bool visible = ScrollNative.VerticalScrollBar(pane.Handle, out info);
+                bool valid = ScrollPointerParking.TryScrollBarPoint(target.Viewport, info, out point);
+                throw new Exception(String.Format("Scrollbar discovery failed: visible={0}, geometryValid={1}, point={2}, pane={3}, hit={4}, expectedRoot={5}, hitRoot={6}",
+                    visible, valid, point, pane.Handle, ScrollNative.WindowFromPoint(point), form.Handle, ScrollNative.RootAt(point)));
+            }
             Check(!viewport.Contains(point) && ScrollNative.WindowFromPoint(point) == pane.Handle,
                 "reported parking point hits panel scrollbar, not its content");
             var originalWheel = target.WheelPoint;
@@ -541,16 +570,32 @@ internal static class ScrollCaptureTests
     internal static int Main(string[] args)
     {
         Application.SetCompatibleTextRenderingDefault(false);
+        if (args.Length > 0 && args[0] == "--native-parking")
+        {
+            try
+            {
+                // Every copy exercises real topmost windows on this session's desktop.
+                // Keep another fixture's window out of the intentional occlusion checks.
+                using (var lease = new System.Threading.Mutex(false, @"Local\ZedSnap.NativeScrollbarFixture"))
+                {
+                    try
+                    {
+                        if (!lease.WaitOne(TimeSpan.FromSeconds(60)))
+                            throw new TimeoutException("Waiting for the native scrollbar fixture");
+                    }
+                    catch (System.Threading.AbandonedMutexException) { } // Ownership transferred.
+                    try { NativeScrollBarParking(); }
+                    finally { lease.ReleaseMutex(); }
+                }
+                return 0;
+            }
+            catch (Exception error) { Console.Error.WriteLine(error); return 1; }
+        }
         if (args.Length > 0 && args[0] == "--status-preview")
         {
             SetProcessDPIAware();
             Application.EnableVisualStyles();
             try { StatusMessageLayout(true); return 0; }
-            catch (Exception error) { Console.Error.WriteLine(error); return 1; }
-        }
-        if (args.Length > 0 && args[0] == "--native-parking")
-        {
-            try { NativeScrollBarParking(); return 0; }
             catch (Exception error) { Console.Error.WriteLine(error); return 1; }
         }
         if (args.Length > 0 && args[0] == "--fixture")
