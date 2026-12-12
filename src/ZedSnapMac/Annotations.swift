@@ -13,21 +13,6 @@ enum Tool: String, CaseIterable {
     case step = "Step"
     case watermark = "Watermark"
 
-    var symbol: String {
-        switch self {
-        case .select: return "cursorarrow"
-        case .rectangle: return "rectangle"
-        case .round: return "rectangle.roundedtop"
-        case .circle: return "circle"
-        case .oval: return "oval"
-        case .arrow: return "arrow.up.right"
-        case .pen: return "pencil.tip"
-        case .mosaic: return "square.grid.3x3.fill"
-        case .text: return "textformat"
-        case .step: return "1.circle"
-        case .watermark: return "drop"
-        }
-    }
 }
 
 struct Style {

@@ -327,6 +327,7 @@ final class SelectionView: NSView {
         }
         let points = tool == .watermark ? [region.origin, CGPoint(x: region.maxX, y: region.maxY)] : [anchor]
         marks.append(Mark(tool: tool, style: style, points: points, text: text))
+        showBar()
         needsDisplay = true
     }
 
@@ -360,6 +361,7 @@ final class SelectionView: NSView {
     @objc func undoMark() {
         commitText()
         _ = marks.popLast()
+        if !actions.isHidden { showBar() }
         needsDisplay = true
     }
     @objc func cancelCapture() { finish(nil) }

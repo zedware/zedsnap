@@ -16,7 +16,10 @@ import Carbon.HIToolbox
         }
 
         init() {
-            item.button?.image = NSImage(systemSymbolName: "viewfinder", accessibilityDescription: "ZedSnap")
+            let logo = NSImage(named: "Tray")
+            logo?.size = NSSize(width: 18, height: 18)
+            item.button?.image = logo
+            item.button?.setAccessibilityLabel("ZedSnap")
             var event = EventTypeSpec(
                 eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
             InstallEventHandler(

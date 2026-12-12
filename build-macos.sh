@@ -24,6 +24,22 @@ app="$stage/ZedSnap.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp src/ZedSnapMac/Info.plist "$app/Contents/"
 cp src/ZedSnap/Resources/*.resx "$app/Contents/Resources/"
+# Windows uses Tray.ico for the executable, main window and status icon.
+cp THIRD_PARTY_NOTICES.md "$app/Contents/Resources/"
+icons="$stage/ZedSnap.iconset"
+mkdir "$icons"
+sips -s format png src/ZedSnap/Tray.ico --out "$app/Contents/Resources/Tray.png" >/dev/null
+for size in 16 32 128 256 512; do
+    for scale in 1 2; do
+        suffix=""
+        if [[ $scale == 2 ]]; then suffix="@2x"; fi
+        sips -z "$((size*scale))" "$((size*scale))" "$app/Contents/Resources/Tray.png" \
+            --out "$icons/icon_${size}x${size}${suffix}.png" >/dev/null
+    done
+done
+iconutil -c icns "$icons" -o "$app/Contents/Resources/ZedSnap.icns"
+for generated in "$icons"/*.png; do unlink "$generated"; done
+rmdir "$icons"
 swiftc -O -import-objc-header core/include/zedsnap.h "$CARGO_TARGET_DIR/release/libzedsnap_core.a" -target "$(uname -m)-apple-macosx14.0" -module-cache-path artifacts/macos/ModuleCache \
     src/ZedSnapMac/*.swift -o "$app/Contents/MacOS/ZedSnap"
 echo "Signing ZedSnap with $identity"

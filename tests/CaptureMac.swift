@@ -39,6 +39,16 @@ struct CaptureTests {
         }
         precondition(
             !bar.frame.intersects(CGRect(origin: view.labelOrigin, size: CGSize(width: 120, height: 20))))
+        let icons = bar.arrangedSubviews.compactMap { $0 as? IconButton }
+        precondition(icons.count >= 19 && icons[0].selected)
+        precondition(icons.allSatisfy { $0.image != nil && $0.image?.isTemplate == false })
+        precondition(icons.first { $0.action == #selector(SelectionView.ocr) }?.isEnabled == false)
+        if CommandLine.arguments.contains("--preview-toolbar") {
+            let rep = view.bitmapImageRepForCachingDisplay(in: bar.frame)!
+            view.cacheDisplay(in: bar.frame, to: rep)
+            try! rep.representation(using: .png, properties: [:])!.write(
+                to: URL(fileURLWithPath: "artifacts/macos/Toolbar.png"))
+        }
         key(53)
         precondition(results.count == 1 && results[0] == nil)
         view.mouseDown(with: mouse(.leftMouseDown, 0, 0))

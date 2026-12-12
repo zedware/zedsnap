@@ -22,23 +22,24 @@ extension SelectionView {
         actions.spacing = 2
         actions.edgeInsets = NSEdgeInsets(top: 6, left: 7, bottom: 6, right: 7)
         actions.wantsLayer = true
-        actions.layer?.backgroundColor = NSColor(white: 0.105, alpha: 0.97).cgColor
+        actions.layer?.backgroundColor = NSColor.white.cgColor
+        actions.layer?.borderColor = NSColor(white: 0.86, alpha: 1).cgColor
+        actions.layer?.borderWidth = 1
         actions.layer?.cornerRadius = 10
-        actions.appearance = NSAppearance(named: .darkAqua)
+        actions.appearance = NSAppearance(named: .aqua)
         actions.isHidden = true
         addSubview(actions)
         let handle = Grip()
-        handle.image = NSImage(systemSymbolName: "line.3.horizontal", accessibilityDescription: nil)
-        handle.contentTintColor = .lightGray
+        handle.image = Glyph.grip.image(size: 20)
         handle.widthAnchor.constraint(equalToConstant: 20).isActive = true
         handle.heightAnchor.constraint(equalToConstant: 28).isActive = true
         actions.addArrangedSubview(handle)
-        func button(_ symbol: String, _ label: String, _ action: Selector, tag: Int = -1) {
+        func button(_ glyph: Glyph, _ label: String, _ action: Selector, tag: Int = -1) {
             let title = tr(label)
-            let image =
-                NSImage(systemSymbolName: symbol, accessibilityDescription: title) ?? NSImage(
-                    systemSymbolName: "square", accessibilityDescription: title)!
-            let b = NSButton(image: image, target: self, action: action)
+            let b = IconButton(
+                image: glyph.image(size: bounds.width < 700 ? 20 : 24), target: self, action: action)
+            b.accent = glyph.color
+            b.setAccessibilityLabel(title)
             b.toolTip = title
             b.tag = tag
             b.isBordered = false
@@ -48,17 +49,17 @@ extension SelectionView {
             actions.addArrangedSubview(b)
         }
         for (i, item) in Tool.allCases.enumerated() {
-            button(item.symbol, item.rawValue, #selector(choose), tag: i)
+            button(.tool(item), item.rawValue, #selector(choose), tag: i)
         }
-        button("slider.horizontal.3", "Color", #selector(settings))
-        button("arrow.uturn.backward", "Undo", #selector(undoMark))
-        button("pin", "Pin", #selector(pin))
-        button("arrow.down.to.line", "Scroll", #selector(scrollCapture))
-        if options.ocr != nil { button("text.viewfinder", "Ocr", #selector(ocr)) }
-        if options.args.contains("--enable-forward") { button("paperplane", "Forward", #selector(forward)) }
-        button("square.and.arrow.down", "Save", #selector(save))
-        button("xmark", "Cancel", #selector(cancelCapture))
-        button("checkmark.circle.fill", "Done", #selector(copySelection))
+        button(.settings, "Color", #selector(settings))
+        button(.pin, "Pin", #selector(pin))
+        button(.scroll, "Scroll", #selector(scrollCapture))
+        button(.undo, "Undo", #selector(undoMark))
+        button(.ocr, "Ocr", #selector(ocr))
+        button(.save, "Save", #selector(save))
+        if options.args.contains("--enable-forward") { button(.forward, "Forward", #selector(forward)) }
+        button(.cancel, "Cancel", #selector(cancelCapture))
+        button(.done, "Done", #selector(copySelection))
     }
 
     @objc func choose(_ sender: NSButton) {
@@ -68,11 +69,25 @@ extension SelectionView {
     }
 
     func showBar() {
-        for case let b as NSButton in actions.arrangedSubviews {
+        for case let b as IconButton in actions.arrangedSubviews {
             let active = b.tag >= 0 && Tool.allCases[b.tag] == tool
-            b.contentTintColor =
-                active || b.action == #selector(copySelection)
-                ? .systemTeal : b.action == #selector(settings) ? style.color : .white
+            b.selected = active
+            if b.action == #selector(settings) {
+                b.image = Glyph.settings.image(
+                    size: bounds.width < 700 ? 20 : 24,
+                    tint: style.color == .white ? Glyph.settings.color : style.color)
+            }
+            if b.action == #selector(undoMark) || b.action == #selector(ocr) {
+                let undo = b.action == #selector(undoMark)
+                let enabled = undo ? !marks.isEmpty : options.ocr != nil
+                if b.isEnabled != enabled {
+                    b.isEnabled = enabled
+                    let disabled = NSColor(srgbRed: 211 / 255, green: 216 / 255, blue: 223 / 255, alpha: 1)
+                    b.image = (undo ? Glyph.undo : Glyph.ocr).image(
+                        size: bounds.width < 700 ? 20 : 24,
+                        tint: enabled ? nil : disabled)
+                }
+            }
             b.setAccessibilityValue(active ? "1" : "0")
         }
         let bar = actions.fittingSize
