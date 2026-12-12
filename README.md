@@ -200,3 +200,7 @@ uses synthetic input for selection, annotation, stitching and export tests.
 Live permissions, hotkeys, IME input, multiple monitors, third-party scroll
 targets, Excel and host integration need interactive validation. Development
 builds are not notarized.
+
+## Contributing
+
+Follow the [commit message conventions](CONTRIBUTING.md#commit-messages) when contributing to ZedSnap.
