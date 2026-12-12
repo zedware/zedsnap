@@ -23,7 +23,9 @@ struct Desktop {
         }
     }
 
+    #if !LIVE_SCROLL_TEST
     @main
+    #endif
     @MainActor
     struct Capture {
         static let delegate = ReopenDelegate()

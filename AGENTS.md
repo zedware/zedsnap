@@ -2,7 +2,8 @@
 
 These instructions apply throughout the repository. Run commands from the
 repository root. Follow [Conventional Commits](CONTRIBUTING.md#commit-messages)
-and keep every commit message line within 72 columns.
+and keep every commit message line within 72 columns. Use a terse,
+single-line subject with no body unless the user requests more detail.
 
 ## Where changes belong
 

@@ -153,8 +153,10 @@ final class Stitcher {
             let session = generation
             task = Task { [weak self] in
                 do {
+                    // Newly ordered floating panels can be absent from the on-screen
+                    // list. Include off-screen windows to find our app for exclusion.
                     let content = try await SCShareableContent.excludingDesktopWindows(
-                        false, onScreenWindowsOnly: true)
+                        false, onScreenWindowsOnly: false)
                     guard let self, !Task.isCancelled, session == self.generation else { return }
                     guard
                         let display = content.displays.first(where: { $0.displayID == self.desktop.displayID }
