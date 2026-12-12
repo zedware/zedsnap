@@ -26,4 +26,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\mosaic-bridge.ps1
 The comparison builds the original Windows application and a separate x86
 test executable. Only the test loads the Rust DLL. The production Windows
 build and package still use C# alone. This experiment does not establish
-Windows 7 compatibility or provide a macOS screenshot application yet.
+Windows 7 compatibility for the Rust DLL.

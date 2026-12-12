@@ -34,3 +34,13 @@ jobs:
           path: artifacts/runtime/
           if-no-files-found: error
           retention-days: 7
+
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: ./test-macos.sh
+      - run: ./build-macos.sh

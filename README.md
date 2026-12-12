@@ -121,3 +121,23 @@ An embedding app can pass `--capture-mode=ocr` or `--capture-mode=scroll`
 to start that action immediately after a new region is selected. The default
 `--capture-mode=screenshot` leaves the selection toolbar open. OCR still
 requires `--ocr-output`; omit `--route-targets` for manual OCR selection.
+
+## macOS prototype (dev-macos)
+
+On macOS 14 or later with Xcode Command Line Tools, run:
+
+```sh
+./build-macos.sh
+open artifacts/macos/ZedSnap.app
+```
+
+Allow screen recording when prompted and reopen if needed. Drag on the display
+containing the pointer at launch. Releasing copies the cropped image and exits.
+Press Escape or right-click to cancel. This local ad-hoc signed build supports
+one display per capture. Annotation, pins and scrolling remain Windows-only.
+
+With stable Rust installed, run `./test-macos.sh` for selection geometry and
+the [experimental mosaic engine](core/README.md). The capture app does not
+yet use that engine. Pushes to `dev-macos` build both platforms on GitHub
+Actions, compare Windows and Rust mosaic pixels and upload the Windows x86
+runtime. Interactive desktop behavior still needs separate testing.

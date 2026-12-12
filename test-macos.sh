@@ -8,3 +8,6 @@ swiftc -module-cache-path artifacts/macos/ModuleCache \
     -import-objc-header core/include/zedsnap.h tests/MosaicBridge.swift \
     "$CARGO_TARGET_DIR/debug/libzedsnap_core.a" -o artifacts/macos/MosaicBridge
 artifacts/macos/MosaicBridge
+swiftc -module-cache-path artifacts/macos/ModuleCache src/ZedSnapMac/Selection.swift \
+    tests/SelectionMac.swift -o artifacts/macos/SelectionTests
+artifacts/macos/SelectionTests
