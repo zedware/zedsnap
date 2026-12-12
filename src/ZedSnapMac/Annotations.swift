@@ -16,9 +16,16 @@ enum Tool: String, CaseIterable {
 }
 
 struct Style {
-    var color = NSColor.systemRed
+    static func rgb(_ value: Int) -> NSColor {
+        NSColor(
+            srgbRed: CGFloat(value >> 16) / 255, green: CGFloat(value >> 8 & 255) / 255,
+            blue: CGFloat(value & 255) / 255, alpha: 1)
+    }
+    static let palette = [0xff3b30, 0x1681ff, 0x00b42a, 0xf59e0b, 0xa855f7, 0x111827].map(rgb)
+    var color = Style.palette[0]
+    var diameter: CGFloat = 30
     var width: CGFloat = 3
-    var fontSize: CGFloat = 22
+    var fontSize: CGFloat = 16
     var bold = true
     var block: UInt32 = 10
     var gray = false
@@ -97,31 +104,43 @@ struct Mark {
             }
             return
         case .step, .text, .watermark:
-            let font = NSFont.systemFont(ofSize: style.fontSize, weight: style.bold ? .bold : .regular)
+            let font = NSFont.systemFont(
+                ofSize: tool == .step ? style.diameter / 2 : style.fontSize,
+                weight: tool == .step || style.bold ? .bold : .regular)
             let attrs: [NSAttributedString.Key: Any] = [
                 .font: font, .foregroundColor: tool == .step ? NSColor.white : style.color,
             ]
             let size = text.size(withAttributes: attrs)
             if tool == .step {
-                let radius = max(size.width, size.height) * 0.65
-                NSBezierPath(
-                    ovalIn: CGRect(x: a.x - radius, y: a.y - radius, width: 2 * radius, height: 2 * radius)
-                ).fill()
+                let radius = style.diameter / 2
+                let badge = NSBezierPath(
+                    ovalIn: CGRect(
+                        x: a.x - radius, y: a.y - radius, width: style.diameter, height: style.diameter))
+                badge.fill()
+                NSColor.white.setStroke()
+                badge.lineWidth = 2
+                badge.stroke()
                 text.draw(
                     at: CGPoint(x: a.x - size.width / 2, y: a.y - size.height / 2), withAttributes: attrs)
             } else if tool == .watermark {
                 NSGraphicsContext.saveGraphicsState()
                 let ctx = NSGraphicsContext.current!.cgContext
-                ctx.setAlpha(0.32)
-                ctx.translateBy(x: rect.midX, y: rect.midY)
-                ctx.rotate(by: -.pi / 6)
-                let radius = hypot(rect.width, rect.height) / 2
-                let dx = size.width + 90
-                let dy = size.height + 70
-                for y in stride(from: -ceil(radius / dy) * dy, through: radius, by: dy) {
-                    for x in stride(from: -ceil(radius / dx) * dx, through: radius, by: dx) {
-                        text.draw(
-                            at: CGPoint(x: x - size.width / 2, y: y - size.height / 2), withAttributes: attrs)
+                guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                    NSGraphicsContext.restoreGraphicsState()
+                    return
+                }
+                rect.clip()
+                ctx.setAlpha(64.0 / 255)
+                let dx = max(140, size.width + 80)
+                let dy = max(72, size.height + 48)
+                for row in -1...Int(ceil(rect.height / dy)) {
+                    let offset = row.isMultiple(of: 2) ? 0 : dx / 2
+                    for x in stride(from: rect.minX - dx, through: rect.maxX, by: dx) {
+                        ctx.saveGState()
+                        ctx.translateBy(x: x + offset, y: rect.minY + CGFloat(row) * dy)
+                        ctx.rotate(by: -24 * .pi / 180)
+                        text.draw(at: .zero, withAttributes: attrs)
+                        ctx.restoreGState()
                     }
                 }
                 NSGraphicsContext.restoreGraphicsState()

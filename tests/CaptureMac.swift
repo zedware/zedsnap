@@ -33,14 +33,14 @@ struct CaptureTests {
         let bar = view.subviews.compactMap { $0 as? NSStackView }.first!
         precondition(!bar.isHidden && !bar.frame.isEmpty && view.bounds.contains(bar.frame))
         view.layoutSubtreeIfNeeded()
-        precondition(bar.arrangedSubviews.count >= 18)
+        precondition(bar.arrangedSubviews.count >= 17)
         for button in bar.arrangedSubviews {
             precondition(!button.isHidden && !button.frame.isEmpty && bar.bounds.contains(button.frame))
         }
         precondition(
             !bar.frame.intersects(CGRect(origin: view.labelOrigin, size: CGSize(width: 120, height: 20))))
         let icons = bar.arrangedSubviews.compactMap { $0 as? IconButton }
-        precondition(icons.count >= 19 && icons[0].selected)
+        precondition(icons.count >= 16 && icons[0].selected)
         precondition(icons.allSatisfy { $0.image != nil && $0.image?.isTemplate == false })
         precondition(icons.first { $0.action == #selector(SelectionView.ocr) }?.isEnabled == false)
         if CommandLine.arguments.contains("--preview-toolbar") {
@@ -63,10 +63,90 @@ struct CaptureTests {
             view.mouseDragged(with: mouse(.leftMouseDragged, end.x, 480 - end.y))
             view.mouseUp(with: mouse(.leftMouseUp, end.x, 480 - end.y))
         }
+        func choose(_ tool: Tool) {
+            let b = icons.first { $0.tag == Tool.allCases.firstIndex(of: tool.group)! }!
+            view.choose(b)
+            view.layoutSubtreeIfNeeded()
+            precondition(b.selected && view.optionBar.isHidden == (tool == .select))
+            if tool != .select {
+                precondition(view.bounds.contains(view.optionBar.frame))
+                precondition(!view.optionBar.frame.intersects(bar.frame))
+                for child in view.optionBar.arrangedSubviews {
+                    precondition(!child.frame.isEmpty && view.optionBar.bounds.contains(child.frame))
+                }
+                if CommandLine.arguments.contains("--preview-toolbar") {
+                    let area = bar.frame.union(view.optionBar.frame)
+                    let rep = view.bitmapImageRepForCachingDisplay(in: area)!
+                    view.cacheDisplay(in: area, to: rep)
+                    try! rep.representation(using: .png, properties: [:])!.write(
+                        to: URL(fileURLWithPath: "artifacts/macos/" + tool.rawValue + ".png"))
+                }
+            }
+        }
+        func pick(_ choice: ToolChoice) {
+            let button = view.optionBar.arrangedSubviews.compactMap { $0 as? IconButton }.first {
+                view.optionChoices[$0.tag] == choice
+            }!
+            view.pickOption(button)
+            precondition(button.selected || choice == .bold)
+        }
+        choose(.rectangle)
+        for shape in Tool.shapes {
+            pick(.shape(shape))
+            precondition(view.tool == shape)
+        }
+        pick(.stroke(5))
+        choose(.arrow)
+        precondition(view.style.width == 5)
+        choose(.pen)
+        pick(.stroke(1))
+        choose(.rectangle)
+        precondition(view.tool == .oval && view.style.width == 1)
+        choose(.text)
+        drag(CGPoint(x: 150, y: 160), CGPoint(x: 150, y: 160))
+        pick(.font(24))
+        pick(.bold)
+        pick(.color(Style.palette[1]))
+        precondition(
+            view.field?.font?.pointSize == 24 && view.field?.textColor == Style.palette[1] && !view.style.bold
+        )
+        view.commitText(discard: true)
+        choose(.step)
+        pick(.diameter(38))
+        drag(CGPoint(x: 150, y: 170), CGPoint(x: 150, y: 170))
+        pick(.diameter(24))
+        precondition(view.marks.last?.style.diameter == 38)
+        choose(.mosaic)
+        pick(.gray(true))
+        pick(.block(16))
+        drag(CGPoint(x: 180, y: 180), CGPoint(x: 200, y: 200))
+        pick(.gray(false))
+        pick(.block(6))
+        precondition(view.marks.last!.style.gray && view.marks.last!.style.block == 16)
+        choose(.watermark)
+        view.watermarkEditor.stringValue = "Internal"
+        view.controlTextDidChange(
+            Notification(name: NSControl.textDidChangeNotification, object: view.watermarkEditor))
+        pick(.font(14))
+        pick(.color(Style.palette[2]))
+        precondition(view.marks.filter { $0.tool == .watermark }.count == 1)
+        precondition(view.marks.last!.text == "Internal" && view.marks.last!.style.fontSize == 14)
+        precondition(view.style.fontSize == 24 && view.style.color == Style.palette[1])
+        view.undoMark()
+        precondition(!view.marks.contains { $0.tool == .watermark })
+        view.customBarOrigin = CGPoint(x: 165, y: 435)
+        view.showBar()
+        precondition(view.optionBar.frame.maxY < bar.frame.minY && view.bounds.contains(view.optionBar.frame))
+        view.customBarOrigin = nil
+        choose(.select)
+        view.marks.removeAll()
+        print(
+            "PASS: contextual controls, shape retention, live styles, independent steps, mosaic and watermark"
+        )
         for tool in Tool.allCases where tool != .select {
             view.tool = tool
             drag(CGPoint(x: 130, y: 140), CGPoint(x: 200, y: 180))
-            if tool == .text || tool == .watermark {
+            if tool == .text {
                 view.field?.stringValue = "ZedSnap"
                 view.commitText()
             }

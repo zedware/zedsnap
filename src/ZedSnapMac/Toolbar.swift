@@ -18,17 +18,28 @@ private final class Grip: NSImageView {
 
 extension SelectionView {
     func configureBar() {
-        actions.orientation = .horizontal
-        actions.spacing = 2
-        actions.edgeInsets = NSEdgeInsets(top: 6, left: 7, bottom: 6, right: 7)
-        actions.wantsLayer = true
-        actions.layer?.backgroundColor = NSColor.white.cgColor
-        actions.layer?.borderColor = NSColor(white: 0.86, alpha: 1).cgColor
-        actions.layer?.borderWidth = 1
-        actions.layer?.cornerRadius = 10
-        actions.appearance = NSAppearance(named: .aqua)
-        actions.isHidden = true
-        addSubview(actions)
+        for row in [actions, optionBar] {
+            row.orientation = .horizontal
+            row.spacing = 2
+            let padding: CGFloat = row === actions ? 6 : 4
+            row.edgeInsets = NSEdgeInsets(top: padding, left: 7, bottom: padding, right: 7)
+            row.wantsLayer = true
+            row.layer?.backgroundColor = NSColor.white.cgColor
+            row.layer?.borderColor = NSColor(white: 0.86, alpha: 1).cgColor
+            row.layer?.borderWidth = 1
+            row.layer?.cornerRadius = 10
+            row.appearance = NSAppearance(named: .aqua)
+            row.isHidden = true
+            addSubview(row)
+        }
+        watermarkEditor.delegate = self
+        watermarkEditor.target = self
+        watermarkEditor.action = #selector(finishWatermark)
+        watermarkEditor.placeholderString = tr("WatermarkText")
+        watermarkEditor.toolTip = tr("WatermarkText")
+        watermarkEditor.setAccessibilityLabel(tr("WatermarkText"))
+        watermarkEditor.widthAnchor.constraint(equalToConstant: 150).isActive = true
+        watermarkEditor.usesSingleLineMode = true
         let handle = Grip()
         handle.image = Glyph.grip.image(size: 20)
         handle.widthAnchor.constraint(equalToConstant: 20).isActive = true
@@ -48,7 +59,7 @@ extension SelectionView {
             b.heightAnchor.constraint(equalToConstant: 30).isActive = true
             actions.addArrangedSubview(b)
         }
-        for (i, item) in Tool.allCases.enumerated() {
+        for (i, item) in Tool.allCases.enumerated() where item == item.group {
             button(.tool(item), item.rawValue, #selector(choose), tag: i)
         }
         button(.settings, "Color", #selector(settings))
@@ -64,18 +75,33 @@ extension SelectionView {
 
     @objc func choose(_ sender: NSButton) {
         commitText()
-        tool = Tool.allCases[sender.tag]
+        if watermarkEditor.currentEditor() != nil { finishWatermark() }
+        let requested = Tool.allCases[sender.tag]
+        tool = requested == .rectangle ? shape : requested
+        if tool == .watermark { updateWatermark() }
         showBar()
     }
 
     func showBar() {
         for case let b as IconButton in actions.arrangedSubviews {
-            let active = b.tag >= 0 && Tool.allCases[b.tag] == tool
+            let active = b.tag >= 0 && Tool.allCases[b.tag] == tool.group
             b.selected = active
+            if b.tag >= 0 && Tool.allCases[b.tag] == .rectangle {
+                b.image = Glyph.tool(shape).image(size: bounds.width < 700 ? 20 : 24)
+                b.accent = Glyph.tool(shape).color
+                let label = tr("Shape") + " · " + tr(shape.rawValue)
+                b.setAccessibilityLabel(label)
+                b.toolTip = label
+            }
             if b.action == #selector(settings) {
                 b.image = Glyph.settings.image(
                     size: bounds.width < 700 ? 20 : 24,
-                    tint: style.color == .white ? Glyph.settings.color : style.color)
+                    tint: currentStyle.color == .white || tool == .mosaic
+                        ? Glyph.settings.color : currentStyle.color)
+                b.isEnabled = tool != .select
+                let label = tool == .mosaic ? tr("MosaicSize") : tr("Color")
+                b.toolTip = label
+                b.setAccessibilityLabel(label)
             }
             if b.action == #selector(undoMark) || b.action == #selector(ocr) {
                 let undo = b.action == #selector(undoMark)
@@ -90,67 +116,69 @@ extension SelectionView {
             }
             b.setAccessibilityValue(active ? "1" : "0")
         }
+        refreshOptions()
+        let extra = optionBar.isHidden ? CGSize.zero : optionBar.fittingSize
         let bar = actions.fittingSize
         let margin: CGFloat = 8
         let x = min(region.maxX - bar.width, bounds.width - bar.width - margin)
         let below = region.maxY + margin
         let above = region.minY - bar.height - margin
         let y =
-            below + bar.height + margin <= bounds.height
-            ? below : (above >= margin ? above : bounds.height - bar.height - margin)
+            below + bar.height + extra.height + 4 + margin <= bounds.height
+            ? below : (above >= margin + extra.height + 4 ? above : bounds.height - bar.height - margin)
         actions.frame = CGRect(origin: customBarOrigin ?? CGPoint(x: max(margin, x), y: y), size: bar)
         actions.isHidden = false
+        if !optionBar.isHidden {
+            let under = actions.frame.maxY + 4
+            let over = actions.frame.minY - extra.height - 4
+            let useTop =
+                over >= 0 && (under + extra.height > bounds.height || actions.frame.maxY <= region.minY)
+            let left = max(0, min(actions.frame.minX, bounds.width - extra.width))
+            optionBar.frame = CGRect(origin: CGPoint(x: left, y: useTop ? over : under), size: extra)
+        }
         window?.invalidateCursorRects(for: self)
         needsDisplay = true
     }
 
     @objc func settings(_ sender: NSButton) {
-        commitText()
         let menu = NSMenu()
-        func section(_ key: String) -> NSMenu {
-            let item = menu.addItem(withTitle: tr(key), action: nil, keyEquivalent: "")
+        func section(_ key: String, _ choices: [ToolChoice]) {
             let sub = NSMenu()
-            item.submenu = sub
-            return sub
-        }
-        let palette = section("Color")
-        for color: NSColor in [
-            .systemRed, .systemOrange, .systemYellow, .systemGreen, .systemTeal, .systemBlue, .systemPurple,
-            .white, .black,
-        ] {
-            let rgb = color.usingColorSpace(.sRGB) ?? .black
-            let hex = String(
-                format: "#%02X%02X%02X", Int(rgb.redComponent * 255), Int(rgb.greenComponent * 255),
-                Int(rgb.blueComponent * 255))
-            let item = ActionItem(hex, checked: style.color == color) {
-                self.style.color = color
-                self.showBar()
+            menu.addItem(withTitle: tr(key), action: nil, keyEquivalent: "").submenu = sub
+            for choice in choices {
+                let item = ActionItem(choice.label, checked: choice.selected(tool: tool, style: currentStyle))
+                {
+                    self.apply(choice)
+                }
+                item.image = choice.artwork(selected: false)
+                sub.addItem(item)
             }
-            item.image = NSImage(size: NSSize(width: 32, height: 14), flipped: false) { r in
-                color.setFill()
-                NSBezierPath(roundedRect: r, xRadius: 3, yRadius: 3).fill()
-                return true
-            }
-            palette.addItem(item)
         }
-        let line = section("Thickness")
-        let font = section("FontSize")
-        let block = section("MosaicSize")
-        for n: CGFloat in [1, 2, 3, 5, 8, 12] {
-            line.addItem(ActionItem(String(Int(n)), checked: n == style.width) { self.style.width = n })
-        }
-        for n: CGFloat in [12, 16, 22, 28, 36, 48, 64] {
-            font.addItem(ActionItem(String(Int(n)), checked: n == style.fontSize) { self.style.fontSize = n })
-        }
-        menu.addItem(ActionItem(tr("Bold"), checked: style.bold) { self.style.bold.toggle() })
-        for n: UInt32 in [6, 10, 16, 24, 40] {
-            block.addItem(ActionItem(String(n), checked: n == style.block) { self.style.block = n })
-        }
-        for gray in [false, true] {
+        func toggle(_ choice: ToolChoice) {
             menu.addItem(
-                ActionItem(tr(gray ? "MosaicBlackWhite" : "MosaicColor"), checked: style.gray == gray) {
-                    self.style.gray = gray
+                ActionItem(choice.label, checked: choice.selected(tool: tool, style: currentStyle)) {
+                    self.apply(choice)
                 })
+        }
+        if tool != .mosaic {
+            let colors =
+                Style.palette + [
+                    NSColor.systemOrange, .systemYellow, .systemGreen, .systemTeal, .systemBlue,
+                    .systemPurple, .white, .black,
+                ]
+            section("Color", colors.map(ToolChoice.color))
+        }
+        switch tool {
+        case .text, .watermark:
+            section("FontSize", [12, 14, 16, 18, 22, 24, 28, 36, 48, 64].map(ToolChoice.font))
+            if tool == .text { toggle(.bold) }
+        case .step: section("StepSize", [24, 30, 38].map(ToolChoice.diameter))
+        case .mosaic:
+            toggle(.gray(false))
+            toggle(.gray(true))
+            section("MosaicSize", [6, 10, 16, 24, 40].map(ToolChoice.block))
+        case .select: return
+        default: section("Thickness", [1, 2, 3, 5, 8, 12].map(ToolChoice.stroke))
         }
         menu.popUp(positioning: nil, at: NSPoint(x: 0, y: sender.bounds.maxY), in: sender)
     }

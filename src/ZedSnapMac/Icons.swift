@@ -154,7 +154,7 @@ final class IconButton: NSButton {
     override func mouseEntered(with event: NSEvent) { hover = true }
     override func mouseExited(with event: NSEvent) { hover = false }
     override func draw(_ dirtyRect: NSRect) {
-        if isEnabled && (selected || hover) {
+        if isEnabled && accent.alphaComponent > 0 && (selected || hover) {
             accent.withAlphaComponent(selected ? 0.14 : 0.06).setFill()
             NSBezierPath(roundedRect: bounds.insetBy(dx: 1, dy: 1), xRadius: 6, yRadius: 6).fill()
         }

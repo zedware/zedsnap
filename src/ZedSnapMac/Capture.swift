@@ -5,7 +5,13 @@ final class Overlay: NSWindow {
     override func sendEvent(_ event: NSEvent) {
         if event.type == .keyDown, let view = contentView as? SelectionView {
             if event.keyCode == 53, (firstResponder as? NSTextView)?.hasMarkedText() != true {
-                if view.field != nil { view.commitText(discard: true) } else { view.cancelCapture() }
+                if view.watermarkEditor.currentEditor() != nil {
+                    view.finishWatermark()
+                } else if view.field != nil {
+                    view.commitText(discard: true)
+                } else {
+                    view.cancelCapture()
+                }
                 return
             }
             let command = event.modifierFlags.contains(.command)
@@ -50,6 +56,12 @@ final class SelectionView: NSView {
     let frameImage: CGImage
     let preview: NSImage
     let actions = NSStackView()
+    let optionBar = NSStackView()
+    var optionChoices = [ToolChoice]()
+    var optionGroup: Tool?
+    var shape = Tool.rectangle
+    let watermarkEditor = NSTextField()
+    var watermarkStyle = Style(color: Style.palette[5], fontSize: 18, bold: false)
     var customBarOrigin: CGPoint?
     var region = CGRect.zero
     var pixels: CGRect? {
@@ -72,7 +84,7 @@ final class SelectionView: NSView {
     var dragging = false
     var edges = 0
     var moving = false
-    var watermark = options.value("watermark") ?? "ZedSnap"
+    var watermark = options.value("watermark") ?? "watermark"
     override var isFlipped: Bool { true }
 
     init(size: CGSize, image: CGImage, finish: @escaping (CGImage?) -> Void) {
@@ -89,6 +101,7 @@ final class SelectionView: NSView {
         region = .zero
         marks.removeAll()
         actions.isHidden = true
+        optionBar.isHidden = true
         needsDisplay = true
     }
 
@@ -124,6 +137,7 @@ final class SelectionView: NSView {
                     cursor: .frameResize(position: position, directions: .all))
             }
         }
+        if !optionBar.isHidden { addCursorRect(optionBar.frame, cursor: .arrow) }
         if !actions.isHidden { addCursorRect(actions.frame, cursor: .arrow) }
     }
 
@@ -132,6 +146,9 @@ final class SelectionView: NSView {
         let x = min(region.minX, bounds.width - 120)
         if !actions.isHidden && actions.frame.intersects(CGRect(x: x, y: y, width: 120, height: 20)) {
             y = actions.frame.minY >= 24 ? actions.frame.minY - 22 : actions.frame.maxY + 2
+        }
+        if !optionBar.isHidden && optionBar.frame.intersects(CGRect(x: x, y: y, width: 120, height: 20)) {
+            y = optionBar.frame.minY >= 24 ? optionBar.frame.minY - 22 : region.minY + 5
         }
         return CGPoint(x: x, y: y)
     }
@@ -184,7 +201,13 @@ final class SelectionView: NSView {
         edges = hitEdges(anchor)
         moving = edges == 0 && tool == .select && region.contains(anchor)
         if edges == 0 && !moving && tool != .select && region.contains(anchor) {
-            if tool == .text || tool == .watermark {
+            if tool == .watermark {
+                updateWatermark()
+                showBar()
+                watermarkEditor.selectText(nil)
+                return
+            }
+            if tool == .text {
                 beginText()
                 return
             }
@@ -198,6 +221,7 @@ final class SelectionView: NSView {
         }
         dragging = true
         actions.isHidden = true
+        optionBar.isHidden = true
         needsDisplay = true
     }
 
@@ -276,7 +300,7 @@ final class SelectionView: NSView {
     }
 
     func beginText() {
-        let edit = NSTextField(string: tool == .watermark ? watermark : "")
+        let edit = NSTextField(string: "")
         edit.font = .systemFont(ofSize: style.fontSize, weight: style.bold ? .bold : .regular)
         edit.textColor = style.color
         let width = min(320, max(110, region.maxX - anchor.x))
@@ -321,12 +345,7 @@ final class SelectionView: NSView {
         edit.removeFromSuperview()
         window?.makeFirstResponder(nil)
         guard !discard, !text.isEmpty else { return }
-        if tool == .watermark {
-            watermark = text
-            marks.removeAll { $0.tool == .watermark }
-        }
-        let points = tool == .watermark ? [region.origin, CGPoint(x: region.maxX, y: region.maxY)] : [anchor]
-        marks.append(Mark(tool: tool, style: style, points: points, text: text))
+        marks.append(Mark(tool: .text, style: style, points: [anchor], text: text))
         showBar()
         needsDisplay = true
     }

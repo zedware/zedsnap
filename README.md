@@ -52,11 +52,17 @@ Traditional Chinese, or Japanese. ZedSnap remembers these settings.
 1. Drag a rectangle and release to review it. In **Select** mode, drag inside
    to move it or draw outside to replace it and discard existing marks. Drag
    an edge or corner to resize while keeping your marks and active tool.
-2. Choose a shape, arrow, pen, text, numbered step, watermark, or mosaic.
-   Each mosaic keeps its block size and color or grayscale setting. On Mac,
-   use the sliders button for drawing options and the grip to move the toolbar.
+2. Choose a drawing tool to open its options. The shape button remembers
+   your last rectangle, rounded rectangle, circle, or ellipse. Adjust the
+   stroke for shapes, arrows, and pens. Pick a diameter for numbered steps.
+   Each mosaic keeps its own block size and color or grayscale mode.
 3. Use the checkmark to copy, the save button to write a file, or the pin to
    keep the image on screen. Cancelling a save leaves the selection open.
+
+On Mac, drag the grip to move both toolbar rows. Use the sliders for extra
+colors and sizes. Select **Watermark** to preview a tiled mark, then edit its
+text, color, and size in the second row. Watermark settings are independent
+of regular text. **Undo** removes the last annotation.
 
 While editing text, press **Enter** or **Return** to finish editing. On Windows,
 the label beside the editor shows the input language and keyboard or IME.
