@@ -2,3 +2,5 @@
 *.user
 *.suo
 /packaging/dist/
+
+/core/target/

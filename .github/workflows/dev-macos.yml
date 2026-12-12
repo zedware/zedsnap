@@ -1,0 +1,36 @@
+name: ZedSnap cross-platform
+on:
+  push:
+    branches: [dev-macos]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install x86 Rust target
+        run: rustup target add i686-pc-windows-msvc
+      - name: Test shared core on x86
+        run: cargo test --locked --offline --manifest-path core/Cargo.toml --target i686-pc-windows-msvc
+      - name: Build Windows app and compare C# and Rust pixels
+        run: .\tests\mosaic-bridge.ps1
+      - name: Check Windows executable
+        run: |
+          $app = Start-Process .\artifacts\runtime\zedsnap.exe -ArgumentList '--self-test' -Wait -PassThru
+          if ($app.ExitCode -ne 0) { throw "Self-test failed with exit code $($app.ExitCode)" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zedsnap-windows-x86
+          path: artifacts/runtime/
+          if-no-files-found: error
+          retention-days: 7
