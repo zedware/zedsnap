@@ -126,7 +126,15 @@ requires `--ocr-output`; omit `--route-targets` for manual OCR selection.
 
 Requirements include macOS 14 or newer, Xcode Command Line Tools and stable Rust.
 The build uses local Cargo packages only. It produces an ad-hoc signed app for
-the build machine's architecture. No Rust installation is needed at runtime.
+the build machine's architecture by default. No Rust installation is needed at runtime.
+
+For a stable local signing identity, put the 40-character certificate fingerprint
+from `security find-identity -p codesigning` in
+`~/Library/Application Support/ZedSnap/signing-identity`. Keep the corresponding
+private key in your login Keychain. An explicit `ZEDSNAP_SIGN_IDENTITY`
+overrides this file, including `-` for an ad-hoc build. If a configured identity
+cannot sign, the build stops before replacing the working app. Switching
+identities may require granting Screen Recording access again.
 
 ```sh
 ./test-macos.sh
