@@ -91,6 +91,9 @@ On Mac, the blue outline marks the capture area. Scroll slowly by hand, or
 allow **Accessibility** for automatic scrolling. Choose **Start scrolling**
 and click inside the outline to choose the scrolling pane. ZedSnap intercepts
 that click so it does not open a link. Keep the window in place.
+If the pane starts at the bottom, ZedSnap tries scrolling upward after
+three attempts without movement. **Shift-click** inside the outline to
+start upward immediately. The image always reads from top to bottom.
 
 Use **Space** to start or pause, **Return** to copy, or **Esc** to return to
 selection while the controls have focus. A live thumbnail appears beside the

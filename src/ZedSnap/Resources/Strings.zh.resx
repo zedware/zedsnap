@@ -19,6 +19,9 @@
   <data name="Watermark" xml:space="preserve"><value>水印</value></data>
   <data name="WatermarkText" xml:space="preserve"><value>水印文字</value></data>
   <data name="Scroll" xml:space="preserve"><value>滚动截图</value></data>
+  <data name="ScrollDirection" xml:space="preserve"><value>点击选区向下滚动，按住 Shift 点击向上滚动。</value></data>
+  <data name="ScrollUp" xml:space="preserve"><value>正在向上滚动 · 空格键暂停</value></data>
+  <data name="ScrollTop" xml:space="preserve"><value>已滚动到顶部，可以保存或完成截图。</value></data>
   <data name="ScrollArm" xml:space="preserve"><value>请点击选区内的滚动内容，开始滚动截图</value></data>
   <data name="ScrollArmed" xml:space="preserve"><value>点击选区开始</value></data>
   <data name="ScrollStart" xml:space="preserve"><value>开始滚动</value></data>

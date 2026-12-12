@@ -21,10 +21,20 @@ swiftc -O -D LIVE_SCROLL_TEST -import-objc-header core/include/zedsnap.h \
     -module-cache-path artifacts/macos/ModuleCache src/ZedSnapMac/*.swift tests/LiveScroll.swift \
     -o "$app/Contents/MacOS/ZedSnap"
 codesign --force --sign "$identity" "$app"
-"$d/fixture" > "$d/log" &
-pid=$!
-sleep 2
-open -n -W --stdout "$d/test" --stderr "$d/error" "$app" --args "$pid" "$(head -1 "$d/log")"
-cat "$d/test" "$d/error" "$d/log"
-grep -q '^PASS:' "$d/test"
-grep -q '^offset 640$' "$d/log"
+for start in bottom near top; do
+    "$d/fixture" "$start" > "$d/log" &
+    pid=$!
+    sleep 2
+    : > "$d/test"
+    open -n -W --stdout "$d/test" --stderr "$d/error" "$app" --args "$pid" "$(head -1 "$d/log")" "$start"
+    cat "$d/test" "$d/error" "$d/log"
+    grep -q '^PASS:' "$d/test"
+    if [[ "$start" != top ]]; then
+        grep -q '^offset 0$' "$d/log"
+    else
+        grep -q '^offset 640$' "$d/log"
+    fi
+    kill "$pid"
+    wait "$pid" 2>/dev/null || true
+    pid=
+done

@@ -248,7 +248,7 @@ struct CaptureTests {
         border.armed = true
         precondition(!panel.ignoresMouseEvents)
         var clicks = [CGPoint]()
-        border.clicked = { clicks.append($0) }
+        border.clicked = { point, _ in clicks.append(point) }
         func sendClick(_ point: CGPoint) {
             for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
                 let event = NSEvent.mouseEvent(
@@ -289,6 +289,15 @@ struct CaptureTests {
         precondition(stitcher.count == 3 && stitcher.height == 300)
         let result = stitcher.image()!
         precondition((result.dataProvider!.data! as Data) == (source.dataProvider!.data! as Data))
-        print("PASS: exact BGRA scroll assembly and rejected-frame recovery")
+        let reverse = Stitcher()
+        precondition(reverse.append(piece(140)) == .added)
+        reverse.setUpward(true)
+        precondition(reverse.append(piece(0)) == .mismatch)
+        precondition(reverse.append(piece(70)) == .added)
+        reverse.setUpward(false)
+        precondition(reverse.upward)
+        precondition(reverse.append(piece(0)) == .added)
+        precondition((reverse.image()!.dataProvider!.data! as Data) == (source.dataProvider!.data! as Data))
+        print("PASS: exact BGRA assembly in both directions and rejected-frame recovery")
     }
 }

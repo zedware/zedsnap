@@ -18,6 +18,9 @@
   <data name="Watermark" xml:space="preserve"><value>浮水印</value></data>
   <data name="WatermarkText" xml:space="preserve"><value>浮水印文字</value></data>
   <data name="Scroll" xml:space="preserve"><value>捲動擷取</value></data>
+  <data name="ScrollDirection" xml:space="preserve"><value>按一下選取範圍向下捲動，按住 Shift 再按一下向上捲動。</value></data>
+  <data name="ScrollUp" xml:space="preserve"><value>正在向上捲動 · 按空白鍵暫停</value></data>
+  <data name="ScrollTop" xml:space="preserve"><value>已捲動到頂部。您可以儲存影像或完成擷取。</value></data>
   <data name="ScrollArm" xml:space="preserve"><value>按一下選取範圍內的內容，即可開始捲動擷取</value></data>
   <data name="ScrollArmed" xml:space="preserve"><value>按一下選取範圍</value></data>
   <data name="ScrollStart" xml:space="preserve"><value>開始捲動</value></data>

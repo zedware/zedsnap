@@ -18,6 +18,9 @@
   <data name="Watermark" xml:space="preserve"><value>透かし</value></data>
   <data name="WatermarkText" xml:space="preserve"><value>透かしの文字</value></data>
   <data name="Scroll" xml:space="preserve"><value>スクロールキャプチャ</value></data>
+  <data name="ScrollDirection" xml:space="preserve"><value>選択範囲をクリックすると下へ、Shift キーを押しながらクリックすると上へスクロールします。</value></data>
+  <data name="ScrollUp" xml:space="preserve"><value>上にスクロール中 · Space で一時停止</value></data>
+  <data name="ScrollTop" xml:space="preserve"><value>先頭に到達しました。保存するか、キャプチャを完了してください。</value></data>
   <data name="ScrollArm" xml:space="preserve"><value>選択範囲内をクリックするとスクロールが始まります</value></data>
   <data name="ScrollArmed" xml:space="preserve"><value>選択範囲内をクリック</value></data>
   <data name="ScrollStart" xml:space="preserve"><value>スクロール開始</value></data>

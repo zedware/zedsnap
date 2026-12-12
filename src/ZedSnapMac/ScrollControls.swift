@@ -90,7 +90,7 @@ final class ScrollPanel: NSPanel {
 }
 
 final class ScrollBorder: NSView {
-    var clicked: ((CGPoint) -> Void)?
+    var clicked: ((CGPoint, Bool) -> Void)?
     private var pressed = false
     var armed = false {
         didSet {
@@ -123,7 +123,7 @@ final class ScrollBorder: NSView {
         guard pressed, armed, let window,
             bounds.insetBy(dx: 3, dy: 3).contains(convert(event.locationInWindow, from: nil))
         else { return }
-        clicked?(window.convertPoint(toScreen: event.locationInWindow))
+        clicked?(window.convertPoint(toScreen: event.locationInWindow), event.modifierFlags.contains(.shift))
     }
 }
 

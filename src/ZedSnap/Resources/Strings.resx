@@ -19,6 +19,9 @@
   <data name="Watermark" xml:space="preserve"><value>Watermark</value></data>
   <data name="WatermarkText" xml:space="preserve"><value>Watermark text</value></data>
   <data name="Scroll" xml:space="preserve"><value>Scrolling capture</value></data>
+  <data name="ScrollDirection" xml:space="preserve"><value>Click inside to scroll down, or Shift-click to scroll up.</value></data>
+  <data name="ScrollUp" xml:space="preserve"><value>Scrolling up · Space to pause</value></data>
+  <data name="ScrollTop" xml:space="preserve"><value>Reached the top. You can save or finish the capture.</value></data>
   <data name="ScrollArm" xml:space="preserve"><value>Click inside the selected rectangle to start scrolling</value></data>
   <data name="ScrollArmed" xml:space="preserve"><value>Click selected area</value></data>
   <data name="ScrollStart" xml:space="preserve"><value>Start scrolling</value></data>

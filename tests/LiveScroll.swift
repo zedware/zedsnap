@@ -17,7 +17,7 @@ struct LiveScroll {
         print(
             "Accessibility", AXIsProcessTrusted(), "post", CGPreflightPostEventAccess(), "record",
             CGPreflightScreenCaptureAccess())
-        guard CGPreflightScreenCaptureAccess(), CommandLine.arguments.count >= 3,
+        guard CGPreflightScreenCaptureAccess(), CommandLine.arguments.count >= 4,
             let id = UInt32(CommandLine.arguments[2])
         else { return }
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
@@ -52,12 +52,13 @@ struct LiveScroll {
         session.controls.start.performClick(nil)
         try await Task.sleep(for: .milliseconds(200))
         print("Armed", session.border.armed, session.controls.status.stringValue)
+        let start = CommandLine.arguments[3]
         let outline = session.outline
         for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
             outline.sendEvent(
                 NSEvent.mouseEvent(
                     with: type, location: CGPoint(x: outline.frame.width / 2, y: outline.frame.height / 2),
-                    modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                    modifierFlags: start == "near" ? [.shift] : [], timestamp: ProcessInfo.processInfo.systemUptime,
                     windowNumber: outline.windowNumber, context: nil, eventNumber: 1, clickCount: 1,
                     pressure: 1)!)
         }
@@ -73,8 +74,8 @@ struct LiveScroll {
             fflush(stdout)
             if !session.running { break }
         }
-        if session.stitcher.image()?.height == Int((rect.height + 640) * scale),
-            session.controls.status.stringValue == tr("ScrollEnd")
+        if session.stitcher.image()?.height == Int((rect.height + (start == "near" ? 560 : 640)) * scale),
+            session.controls.status.stringValue == tr(start == "top" ? "ScrollEnd" : "ScrollTop")
         {
             session.stop()
             print("PASS: live scrolling and stitched height")

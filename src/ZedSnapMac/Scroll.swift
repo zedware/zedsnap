@@ -4,9 +4,15 @@ import ScreenCaptureKit
 final class Stitcher {
     enum Status { case added, unchanged, mismatch, limit }
     private var previous: CGContext?
-    private var rows = Data()
+    private var segments = [Data]()
     private(set) var count = 0
     private(set) var height = 0
+    private(set) var upward = false
+
+    // Once two frames have joined, the last accepted frame fixes the growing edge.
+    func setUpward(_ value: Bool) {
+        if count <= 1 { upward = value }
+    }
 
     func append(_ image: CGImage) -> Status {
         let width = image.width
@@ -17,19 +23,19 @@ final class Stitcher {
         var shift = h
         if let previous {
             guard previous.width == width, previous.height == h else { return .mismatch }
+            let old = previous.data?.assumingMemoryBound(to: UInt8.self)
+            let new = data.assumingMemoryBound(to: UInt8.self)
             shift = Int(
                 zed_scroll_shift(
-                    previous.data?.assumingMemoryBound(to: UInt8.self),
-                    data.assumingMemoryBound(to: UInt8.self), width * h * 4, UInt32(width), UInt32(h)))
+                    upward ? new : old, upward ? old : new, width * h * 4, UInt32(width), UInt32(h)))
             if shift < 0 { return .mismatch }
             if shift == 0 { return .unchanged }
         }
         guard count < 512, height + shift <= 30000, width * (height + shift) <= 24_000_000 else {
             return .limit
         }
-        rows.append(
-            data.advanced(by: (h - shift) * width * 4).assumingMemoryBound(to: UInt8.self),
-            count: shift * width * 4)
+        let offset = upward ? 0 : (h - shift) * width * 4
+        segments.append(Data(bytes: data.advanced(by: offset), count: shift * width * 4))
         height += shift
         count += 1
         previous = frame
@@ -40,7 +46,12 @@ final class Stitcher {
         guard let width = previous?.width, let context = bitmap(width, height), let ptr = context.data else {
             return nil
         }
-        rows.copyBytes(to: ptr.assumingMemoryBound(to: UInt8.self), count: rows.count)
+        var destination = ptr.assumingMemoryBound(to: UInt8.self)
+        for index in segments.indices {
+            let segment = segments[upward ? segments.count - 1 - index : index]
+            segment.copyBytes(to: destination, count: segment.count)
+            destination += segment.count
+        }
         return context.makeImage()
     }
 }
@@ -116,7 +127,7 @@ final class Stitcher {
                 self?.handle(code == 49 ? .toggle : code == 53 ? .cancel : .done)
             }
             outline.shortcut = panel.shortcut
-            border.clicked = { [weak self] point in self?.begin(at: point) }
+            border.clicked = { [weak self] point, upward in self?.begin(at: point, upward: upward) }
             thumbnail.backgroundColor = .white
             thumbnail.hasShadow = true
             dimensions.alignment = .center
@@ -204,11 +215,14 @@ final class Stitcher {
                             guard
                                 let event = CGEvent(
                                     scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1,
-                                    wheel1: -self.pace.step, wheel2: 0, wheel3: 0)
+                                    wheel1: self.stitcher.upward ? self.pace.step : -self.pace.step,
+                                    wheel2: 0, wheel3: 0)
                             else {
                                 self.fail(tr("ScrollSendFailed"))
                                 return
                             }
+                            // Shift-click selects direction, not horizontal wheel scrolling.
+                            event.flags = []
                             event.location = target.point
                             event.post(tap: .cghidEventTap)
                             self.sentWheel = true
@@ -231,14 +245,25 @@ final class Stitcher {
                 controls.enableOutput()
                 showThumbnail()
                 if running {
-                    controls.update("ScrollRunning", "ScrollPause")
+                    controls.update(stitcher.upward ? "ScrollUp" : "ScrollRunning", "ScrollPause")
                 } else if stitcher.count > 1 {
                     controls.update("ScrollReady", "ScrollContinue")
                 }
             case .unchanged:
                 if requested {
                     pace.observe(rows: 0, frameHeight: image.height)
-                    if pace.misses >= 3 { pause(stitcher.count == 1 ? "ScrollNoMovementHint" : "ScrollEnd") }
+                    guard running, pace.misses >= 3 else { return }
+                    if stitcher.count > 1 {
+                        pause(stitcher.upward ? "ScrollTop" : "ScrollEnd")
+                    } else if !stitcher.upward {
+                        // Chat panes often open at the latest message. Probe upward once.
+                        stitcher.setUpward(true)
+                        pace = ScrollPace()
+                        controls.update("ScrollUp", "ScrollPause")
+                    } else {
+                        stitcher.setUpward(false)
+                        pause("ScrollNoMovementHint")
+                    }
                 }
             case .mismatch: pause("ScrollMismatchHint")
             case .limit: fail(tr("ScrollLimitHint"))
@@ -274,7 +299,7 @@ final class Stitcher {
                     return
                 }
                 border.armed = true
-                controls.update("ScrollArm", "ScrollArmed")
+                controls.update(stitcher.count <= 1 ? "ScrollDirection" : "ScrollArm", "ScrollArmed")
                 return
             }
             guard stitcher.count > 0 else { return }
@@ -282,7 +307,7 @@ final class Stitcher {
             // Include the last manual or automatic scroll before taking a snapshot.
             if task != nil { pending = action } else { complete(action) }
         }
-        func begin(at point: CGPoint) {
+        func begin(at point: CGPoint, upward: Bool) {
             guard border.armed, layout.region.contains(point) else { return }
             border.armed = false
             panel.makeKeyAndOrderFront(nil)
@@ -295,6 +320,7 @@ final class Stitcher {
                 return
             }
             target = next
+            stitcher.setUpward(upward)
             pace = ScrollPace()
             running = true
             controls.update("ScrollCalibrating", "ScrollPause")
