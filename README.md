@@ -132,8 +132,10 @@ open artifacts/macos/ZedSnap.app
 ```
 
 Allow screen recording when prompted and reopen if needed. Drag on the display
-containing the pointer at launch. Releasing copies the cropped image and exits.
-Press Escape or right-click to cancel. This local ad-hoc signed build supports
+containing the pointer at launch. Release to review the selection or drag
+again to replace it. Click Copy, press Return or use Command-C to copy and exit.
+Press Escape, right-click or click Cancel to exit without changing the clipboard.
+This local ad-hoc signed build supports
 one display per capture. Annotation, pins and scrolling remain Windows-only.
 
 With stable Rust installed, run `./test-macos.sh` for selection geometry and

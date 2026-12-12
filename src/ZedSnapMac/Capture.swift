@@ -1,24 +1,47 @@
 import AppKit
 import ScreenCaptureKit
 
-private final class Overlay: NSWindow {
+final class Overlay: NSWindow {
     override var canBecomeKey: Bool { true }
-    override func keyDown(with event: NSEvent) {
-        if event.keyCode == 53 { exit(1) }
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .keyDown, let selection = contentView as? SelectionView {
+            if event.keyCode == 53 { selection.cancelCapture(); return }
+            if event.keyCode == 36 || event.keyCode == 76 ||
+                (event.modifierFlags.contains(.command) && event.charactersIgnoringModifiers == "c") {
+                selection.copySelection()
+                return
+            }
+        }
+        super.sendEvent(event)
     }
 }
 
-private final class SelectionView: NSView {
+final class SelectionView: NSView {
+    private let finish: (CGImage?) -> Void
     let frameImage: CGImage
     let preview: NSImage
+    private let actions = NSStackView()
+    private var selectedPixels: CGRect?
     var start: CGPoint?
     var end = CGPoint.zero
     override var isFlipped: Bool { true }
 
-    init(size: CGSize, image: CGImage) {
+    init(size: CGSize, image: CGImage, finish: @escaping (CGImage?) -> Void) {
+        self.finish = finish
         frameImage = image
         preview = NSImage(cgImage: image, size: size)
         super.init(frame: CGRect(origin: .zero, size: size))
+        actions.orientation = .horizontal
+        actions.spacing = 6
+        actions.edgeInsets = NSEdgeInsets(top: 6, left: 8, bottom: 6, right: 8)
+        actions.wantsLayer = true
+        actions.layer?.backgroundColor = NSColor(white: 0.12, alpha: 0.96).cgColor
+        actions.layer?.cornerRadius = 9
+        actions.appearance = NSAppearance(named: .darkAqua)
+        actions.addArrangedSubview(NSButton(title: "Cancel  Esc", target: self, action: #selector(cancelCapture)))
+        actions.addArrangedSubview(NSButton(title: "Copy  ↵", target: self, action: #selector(copySelection)))
+        actions.isHidden = true
+        addSubview(actions)
     }
     required init?(coder: NSCoder) { fatalError() }
 
@@ -44,6 +67,8 @@ private final class SelectionView: NSView {
     }
 
     override func mouseDown(with event: NSEvent) {
+        selectedPixels = nil
+        actions.isHidden = true
         end = convert(event.locationInWindow, from: nil)
         start = end
         needsDisplay = true
@@ -55,19 +80,36 @@ private final class SelectionView: NSView {
     }
 
     override func mouseUp(with event: NSEvent) {
-        defer { start = nil; needsDisplay = true }
+        end = convert(event.locationInWindow, from: nil)
+        needsDisplay = true
         let size = CGSize(width: frameImage.width, height: frameImage.height)
-        guard let start, let rect = pixelRect(from: start, to: convert(event.locationInWindow, from: nil),
-                                               view: bounds.size, image: size) else { return }
-        guard let crop = frameImage.cropping(to: rect) else { exit(2) }
-        let image = NSImage(cgImage: crop, size: rect.size)
-        NSPasteboard.general.clearContents()
-        exit(NSPasteboard.general.writeObjects([image]) ? 0 : 2)
+        guard let start, let rect = pixelRect(from: start, to: end, view: bounds.size, image: size)
+            else { self.start = nil; return }
+        selectedPixels = rect
+
+        let bar = actions.fittingSize
+        let margin: CGFloat = 8
+        let x = min(max(start.x, end.x) - bar.width, bounds.width - bar.width - margin)
+        let below = max(start.y, end.y) + margin
+        let above = min(start.y, end.y) - bar.height - margin
+        let y = below + bar.height + margin <= bounds.height ? below :
+            (above >= margin ? above : bounds.height - bar.height - margin)
+        actions.frame = CGRect(origin: CGPoint(x: max(margin, x), y: y), size: bar)
+        actions.isHidden = false
     }
 
-    override func rightMouseDown(with event: NSEvent) { exit(1) }
+    @objc func cancelCapture() { finish(nil) }
+
+    @objc func copySelection() {
+        guard let rect = selectedPixels else { return }
+        guard let crop = frameImage.cropping(to: rect) else { exit(2) }
+        finish(crop)
+    }
+
+    override func rightMouseDown(with event: NSEvent) { cancelCapture() }
 }
 
+#if !CAPTURE_TEST
 @main
 @MainActor
 struct Capture {
@@ -98,7 +140,12 @@ struct Capture {
                 window = overlay
                 overlay.level = .screenSaver
                 overlay.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-                overlay.contentView = SelectionView(size: screen.frame.size, image: image)
+                overlay.contentView = SelectionView(size: screen.frame.size, image: image) { crop in
+                    guard let crop else { exit(1) }
+                    let result = NSImage(cgImage: crop, size: CGSize(width: crop.width, height: crop.height))
+                    NSPasteboard.general.clearContents()
+                    exit(NSPasteboard.general.writeObjects([result]) ? 0 : 2)
+                }
                 app.activate(ignoringOtherApps: true)
                 overlay.makeKeyAndOrderFront(nil)
             } catch {
@@ -123,3 +170,4 @@ struct Capture {
         }
     }
 }
+#endif

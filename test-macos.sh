@@ -11,3 +11,6 @@ artifacts/macos/MosaicBridge
 swiftc -module-cache-path artifacts/macos/ModuleCache src/ZedSnapMac/Selection.swift \
     tests/SelectionMac.swift -o artifacts/macos/SelectionTests
 artifacts/macos/SelectionTests
+swiftc -D CAPTURE_TEST -module-cache-path artifacts/macos/ModuleCache src/ZedSnapMac/*.swift \
+    tests/CaptureMac.swift -o artifacts/macos/CaptureTests
+artifacts/macos/CaptureTests
