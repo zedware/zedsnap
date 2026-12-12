@@ -27,3 +27,9 @@ The comparison builds the original Windows application and a separate x86
 test executable. Only the test loads the Rust DLL. The production Windows
 build and package still use C# alone. This experiment does not establish
 Windows 7 compatibility for the Rust DLL.
+
+The macOS build statically links the mosaic and vertical overlap functions.
+The overlap function samples 64 BGRA pixels per row, tries an exact
+suffix-prefix match, then checks approximate matches for ambiguity. Callers
+retain the last accepted frame, append only new rows and enforce total output
+limits. The current Windows runtime keeps its original stitcher.

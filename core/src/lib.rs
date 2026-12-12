@@ -68,3 +68,6 @@ pub unsafe extern "C" fn zed_mosaic(
     }
     0
 }
+
+mod scroll;
+pub use scroll::zed_scroll_shift;

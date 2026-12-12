@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0">
 <dict>
+    <key>NSAppleEventsUsageDescription</key><string>Copy the selected Excel range as an image when Excel routing is requested.</string>
     <key>CFBundleIdentifier</key><string>com.zedware.zedsnap.dev</string>
     <key>CFBundleExecutable</key><string>ZedSnap</string>
     <key>CFBundleName</key><string>ZedSnap</string>

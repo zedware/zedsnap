@@ -18,6 +18,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Windows localization and scrolling tests
+        run: |
+          .\tests\screenshot-i18n.test.ps1
+          .\tests\screenshot-scroll.test.ps1
       - name: Install x86 Rust target
         run: rustup target add i686-pc-windows-msvc
       - name: Test shared core on x86
@@ -44,3 +48,11 @@ jobs:
           persist-credentials: false
       - run: ./test-macos.sh
       - run: ./build-macos.sh
+      - name: Package the development app
+        run: ditto -c -k --keepParent artifacts/macos/ZedSnap.app artifacts/macos/ZedSnap-macOS.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zedsnap-macos
+          path: artifacts/macos/ZedSnap-macOS.zip
+          if-no-files-found: error
+          retention-days: 7

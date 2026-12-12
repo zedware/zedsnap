@@ -1,10 +1,10 @@
 # ZedSnap
 
-ZedSnap is a standalone Windows screenshot tool. It captures the virtual desktop,
+ZedSnap is a standalone screenshot tool. The [macOS development build](#macos-development-build) is available on the dev-macos branch. It captures the virtual desktop,
 supports region selection and annotation, copies the result to the clipboard, and
 can stitch vertically scrolling content. Excel range export is used when available.
 
-The application is intentionally offline and has no runtime package dependency. It
+The Windows application is intentionally offline and has no runtime package dependency. It
 targets x86 .NET Framework 4 and Windows 7 SP1 through Windows 11. The x86 binary
 also runs under WoW64 on 64-bit Windows.
 
@@ -122,24 +122,70 @@ to start that action immediately after a new region is selected. The default
 `--capture-mode=screenshot` leaves the selection toolbar open. OCR still
 requires `--ocr-output`; omit `--route-targets` for manual OCR selection.
 
-## macOS prototype (dev-macos)
+## macOS development build
 
-On macOS 14 or later with Xcode Command Line Tools, run:
+Requirements include macOS 14 or newer, Xcode Command Line Tools and stable Rust.
+The build uses local Cargo packages only. It produces an ad-hoc signed app for
+the build machine's architecture. No Rust installation is needed at runtime.
 
 ```sh
+./test-macos.sh
 ./build-macos.sh
 open artifacts/macos/ZedSnap.app
 ```
 
-Allow screen recording when prompted and reopen if needed. Drag on the display
-containing the pointer at launch. Release to review the selection or drag
-again to replace it. Click Copy, press Return or use Command-C to copy and exit.
-Press Escape, right-click or click Cancel to exit without changing the clipboard.
-This local ad-hoc signed build supports
-one display per capture. Annotation, pins and scrolling remain Windows-only.
+Allow screen recording in Privacy & Security when prompted and reopen the app.
+Launching normally starts a capture and keeps a viewfinder menu in the menu
+bar. Use that menu to change language or shortcuts, close pins or quit.
+`--tray` starts the menu without a capture. Default shortcuts are Command-Shift-A
+for capture and Command-Shift-P for pinning a clipboard image.
 
-With stable Rust installed, run `./test-macos.sh` for selection geometry and
-the [experimental mosaic engine](core/README.md). The capture app does not
-yet use that engine. Pushes to `dev-macos` build both platforms on GitHub
-Actions, compare Windows and Rust mosaic pixels and upload the Windows x86
-runtime. Interactive desktop behavior still needs separate testing.
+### Capture and edit
+
+Drag a rectangle on any single display. Release to review it. Drag inside in
+Select mode to move, drag an edge or corner to resize, or draw outside to
+replace it. A new selection discards existing marks. Moving a selection moves
+its annotations with it. Capture across a display boundary is unsupported.
+
+- Pick a rectangle, rounded rectangle, circle, ellipse, arrow, pen or mosaic
+  and drag. Use the sliders menu for color, thickness, text and mosaic options.
+- Click to number steps. For text or a tiled watermark, click inside the
+  selection, type and press Return. Escape discards the active text edit.
+- Command-Z removes the latest mark. Command-S saves a PNG or JPEG.
+  Return, Command-C or the checkmark copies. Escape or right-click cancels.
+- The pin button creates a floating copy without changing the clipboard.
+  Drag to move, scroll to zoom and right-click for full-resolution actions.
+- For scrolling, select only the scrolling content, excluding fixed headers,
+  footers and scrollbars. Scroll slowly while watching the preview. Automatic
+  scrolling requires Accessibility permission and sends wheel events to the
+  center of the original region. Leave the target in place. If matching fails,
+  return to the last matched position. Preview before saving or copying.
+  The session starts without existing marks. The same pixel, row and segment
+  limits apply as on Windows.
+
+### Host use
+
+Launch the binary directly for one-shot capture. For example:
+
+```sh
+artifacts/macos/ZedSnap.app/Contents/MacOS/ZedSnap --capture-mode=screenshot --delay=0
+```
+
+The executable supports the delay, locale, watermark, OCR PNG output,
+forwarding and capture modes documented above. Exit codes are 0 for copy,
+1 for cancellation or save, 2 for failure, 3 for OCR handoff and 4 for
+forwarding. A one-shot pin keeps the process alive until closed.
+`--route-targets` tries Excel's Copy Picture command on the frontmost selected
+range via Apple Events before falling back to region capture. This requires
+Excel automation permission. `--excel-export-only` fails if routing fails.
+The Windows worksheet-specific automation and Ktalk window owner handling
+are not available on macOS.
+
+### Verification
+
+Pushes to dev-macos run Windows x86 and macOS jobs. Download the Windows
+runtime or the zipped Mac app from the corresponding Actions run. Mac CI
+uses synthetic input for selection, annotation, stitching and export tests.
+Live permissions, hotkeys, IME input, multiple monitors, third-party scroll
+targets, Excel and host integration need interactive validation. Development
+builds are not notarized.
