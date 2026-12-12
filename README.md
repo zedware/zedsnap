@@ -19,16 +19,16 @@ Development builds for both platforms are available as artifacts on
 [GitHub Actions](https://github.com/zedware/zedsnap/actions?query=branch%3Adev-macos).
 Open a successful run on `dev-macos` and download the artifact for your platform.
 
+User guides · [English](runtime-docs/README.md) ·
+[简体中文](runtime-docs/README.zh-CN.md) · [繁體中文](runtime-docs/README.zh-TW.md) ·
+[日本語](runtime-docs/README.ja-JP.md)
+
 ### Windows
 
 Extract the entire ZIP into one folder and run `zedsnap.exe`. Keep the language
 folders beside the executable. Closing or minimizing the main window leaves
 ZedSnap running. Double-click the **Z** in the notification area to reopen it,
 or right-click and choose **Exit** to quit.
-
-Windows user guides · [English](runtime-docs/README.md) ·
-[简体中文](runtime-docs/README.zh-CN.md) · [繁體中文](runtime-docs/README.zh-TW.md) ·
-[日本語](runtime-docs/README.ja-JP.md)
 
 ### macOS development build
 
@@ -79,12 +79,13 @@ resolution. You can keep pins open while taking another screenshot.
 ### Scrolling capture
 
 Select the scrolling content, leaving out fixed headers, footers, and
-scrollbars. Choose **Scroll** before adding annotations. Review the preview
+scrollbars. Choose **Scrolling capture** before adding annotations. Review the preview
 before copying or saving. If rows stop lining up, scroll back to the last
 matched position and resume.
 
-On Windows, press **Space** to start or pause, **Enter** to finish, or **Esc**
-to go back. The [Windows guide](runtime-docs/README.md#capture-a-scrolling-window)
+On Windows, press **Space**, then click inside the selection to start scrolling.
+Press **Space** to pause, **Enter** to copy, or **Esc** to go back.
+The [user guide](runtime-docs/README.md#capture-a-scrolling-window)
 also covers capturing an entire Excel worksheet's used range.
 
 On Mac, the blue outline marks the capture area. Scroll slowly by hand, or
