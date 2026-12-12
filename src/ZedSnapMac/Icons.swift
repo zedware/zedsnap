@@ -4,13 +4,13 @@ import AppKit
 // The 24-unit outlines are adapted from Tabler Icons (see THIRD_PARTY_NOTICES.md).
 enum Glyph {
     case tool(Tool)
-    case pin, scroll, undo, ocr, save, forward, cancel, done, settings, grip
+    case pin, scroll, preview, undo, ocr, save, forward, cancel, done, settings, grip
 
     var color: NSColor {
         let rgb: Int
         switch self {
         case .tool(.select): rgb = 0x1681FF
-        case .tool(.rectangle): rgb = 0x2F80ED
+        case .tool(.rectangle), .preview: rgb = 0x2F80ED
         case .tool(.round), .tool(.circle), .tool(.oval): rgb = 0x00A6A6
         case .tool(.arrow): rgb = 0xF59E0B
         case .tool(.pen): rgb = 0xE94B77
@@ -104,6 +104,10 @@ enum Glyph {
                 c.addArc(
                     center: CGPoint(x: 16, y: 14), radius: 4, startAngle: -.pi / 2, endAngle: .pi / 2,
                     clockwise: false)
+            case .preview:
+                line(10, 5, 4, 5, 4, 20, 19, 20, 19, 14)
+                line(14, 3, 21, 3, 21, 10)
+                line(21, 3, 10, 14)
             case .scroll:
                 c.addRect(CGRect(x: 5, y: 3, width: 14, height: 18))
                 line(12, 6, 12, 18)

@@ -72,7 +72,7 @@ and **⌘S** saves a PNG or JPEG when the editor is closed.
 ### Pinned images
 
 Pinning leaves the clipboard unchanged. Drag a pin to move it, scroll to zoom,
-or hover to reveal its close button. Right-click to copy, save, restore the
+or hover to reveal the red **×** in the upper-right corner. Right-click to copy, save, restore the
 original size, or close one or all pins. Copy and save always use the original
 resolution. You can keep pins open while taking another screenshot.
 
@@ -87,9 +87,17 @@ On Windows, press **Space** to start or pause, **Enter** to finish, or **Esc**
 to go back. The [Windows guide](runtime-docs/README.md#capture-a-scrolling-window)
 also covers capturing an entire Excel worksheet's used range.
 
-On Mac, scroll slowly by hand or allow **Accessibility** for automatic scrolling.
-Keep the target window in place. Automatic scrolling sends wheel events to the
-center of the original selection. Scrolling starts without existing annotations.
+On Mac, the blue outline marks the capture area. Scroll slowly by hand, or
+allow **Accessibility** for automatic scrolling. Choose **Start scrolling**
+and click inside the outline to choose the scrolling pane. ZedSnap intercepts
+that click so it does not open a link. Keep the window in place.
+
+Use **Space** to start or pause, **Return** to copy, or **Esc** to return to
+selection while the controls have focus. A live thumbnail appears beside the
+selection when space permits. Use **Preview** to inspect the stitched image.
+**Back** returns to the scroll controls with your progress intact. **Save**
+and the green checkmark also work directly from the controls. Existing
+annotations are excluded from scrolling captures.
 
 ZedSnap rejects uncertain joins and limits a stitched image to 24 million
 pixels, 30,000 rows, and 512 accepted segments.

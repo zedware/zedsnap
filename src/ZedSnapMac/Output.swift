@@ -55,16 +55,69 @@ func saveImage(_ image: CGImage) -> Bool {
     }
 }
 
+final class PinCloseButton: NSButton {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+    override func draw(_ dirtyRect: NSRect) {
+        NSColor.white.setFill()
+        NSBezierPath(ovalIn: bounds).fill()
+        Glyph.cancel.image(size: bounds.width).draw(in: bounds)
+    }
+}
+
+final class PinSurface: NSView {
+    let closeButton = PinCloseButton()
+    let picture = NSImageView()
+
+    init(image: CGImage) {
+        super.init(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
+        picture.image = image.native
+        picture.imageScaling = .scaleProportionallyUpOrDown
+        picture.frame = bounds
+        picture.autoresizingMask = [.width, .height]
+        addSubview(picture)
+        closeButton.title = ""
+        closeButton.setAccessibilityLabel(tr("ClosePin"))
+        closeButton.toolTip = tr("PinClose")
+        closeButton.isBordered = false
+        closeButton.isHidden = true
+        addSubview(closeButton)
+        addTrackingArea(
+            NSTrackingArea(
+                rect: .zero,
+                options: [
+                    .activeAlways, .inVisibleRect, .mouseEnteredAndExited, .mouseMoved,
+                    .enabledDuringMouseDrag,
+                ], owner: self, userInfo: nil))
+    }
+    required init?(coder: NSCoder) { fatalError() }
+    override func layout() {
+        super.layout()
+        let side = min(24, bounds.width, bounds.height)
+        closeButton.frame = CGRect(
+            x: max(0, bounds.width - side - 4), y: max(0, bounds.height - side - 4), width: side, height: side
+        )
+    }
+    func updateHover(_ location: CGPoint) {
+        closeButton.isHidden = !bounds.contains(location)
+    }
+    override func mouseEntered(with event: NSEvent) {
+        updateHover(convert(event.locationInWindow, from: nil))
+    }
+    override func mouseMoved(with event: NSEvent) { updateHover(convert(event.locationInWindow, from: nil)) }
+    override func mouseExited(with event: NSEvent) { closeButton.isHidden = true }
+}
+
 final class Pin: NSPanel {
     static var openPins = [Pin]()
     let original: CGImage
-    private let closeButton = NSButton()
-    private let picture = NSImageView()
+    private let surface: PinSurface
     private var zoom: CGFloat = 1
+    private var hoverTimer: Timer?
     var onClose: (() -> Void)?
 
     init(_ image: CGImage, on screen: NSScreen) {
         original = image
+        surface = PinSurface(image: image)
         super.init(
             contentRect: CGRect(x: 0, y: 0, width: 100, height: 100),
             styleMask: [.borderless, .nonactivatingPanel],
@@ -74,25 +127,10 @@ final class Pin: NSPanel {
         isFloatingPanel = true
         hidesOnDeactivate = false
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-        isMovableByWindowBackground = true
-        picture.image = image.native
-        picture.imageScaling = .scaleProportionallyUpOrDown
-        picture.frame = contentView!.bounds
-        picture.autoresizingMask = [.width, .height]
-        contentView!.addSubview(picture)
-        closeButton.image = NSImage(
-            systemSymbolName: "xmark.circle.fill", accessibilityDescription: tr("PinClose"))
-        closeButton.isBordered = false
-        closeButton.frame = CGRect(x: 4, y: 70, width: 26, height: 26)
-        closeButton.autoresizingMask = [.minYMargin]
-        closeButton.isHidden = true
-        closeButton.target = self
-        closeButton.action = #selector(closePin)
-        contentView!.addSubview(closeButton)
-        contentView!.addTrackingArea(
-            NSTrackingArea(
-                rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self,
-                userInfo: nil))
+        acceptsMouseMovedEvents = true
+        contentView = surface
+        surface.closeButton.target = self
+        surface.closeButton.action = #selector(closePin)
         let area = screen.visibleFrame
         let scale = screen.backingScaleFactor
         let factor = min(
@@ -101,6 +139,13 @@ final class Pin: NSPanel {
         resize(factor, screen, CGPoint(x: area.midX, y: area.midY))
         Pin.openPins.append(self)
         orderFrontRegardless()
+        // A floating pin may move under a stationary pointer, or be shown while
+        // another app is active. In those cases AppKit can omit enter/exit events.
+        let timer = Timer(
+            timeInterval: 0.1, target: self, selector: #selector(updateHover), userInfo: nil, repeats: true)
+        hoverTimer = timer
+        RunLoop.main.add(timer, forMode: .common)
+        updateHover()
     }
 
     private func resize(_ factor: CGFloat, _ screen: NSScreen, _ center: CGPoint) {
@@ -113,9 +158,13 @@ final class Pin: NSPanel {
                 x: center.x - size.width / 2, y: center.y - size.height / 2, width: size.width,
                 height: size.height), display: true)
     }
-    override func mouseEntered(with event: NSEvent) { closeButton.isHidden = false }
-    override func mouseExited(with event: NSEvent) { closeButton.isHidden = true }
+    @objc private func updateHover() {
+        surface.layoutSubtreeIfNeeded()
+        surface.updateHover(surface.convert(mouseLocationOutsideOfEventStream, from: nil))
+    }
     @objc func closePin() {
+        hoverTimer?.invalidate()
+        hoverTimer = nil
         orderOut(nil)
         Pin.openPins.removeAll { $0 === self }
         close()
@@ -125,6 +174,7 @@ final class Pin: NSPanel {
         let center = CGPoint(x: frame.midX, y: frame.midY)
         if event.type == .scrollWheel, let screen {
             resize(max(0.01, min(8, zoom * exp(event.scrollingDeltaY * 0.025))), screen, center)
+            updateHover()
         } else if event.type == .rightMouseDown, let screen {
             let menu = NSMenu()
             menu.addItem(ActionItem(tr("PinCopy")) { _ = copyImage(self.original) })
@@ -134,9 +184,11 @@ final class Pin: NSPanel {
             menu.addItem(ActionItem(tr("PinCloseAll")) { for pin in Pin.openPins { pin.closePin() } })
             NSMenu.popUpContextMenu(menu, with: event, for: contentView!)
         } else if event.type == .leftMouseDown
-            && (closeButton.isHidden || !closeButton.frame.contains(event.locationInWindow))
+            && (surface.closeButton.isHidden
+                || !surface.closeButton.frame.contains(surface.convert(event.locationInWindow, from: nil)))
         {
             performDrag(with: event)
+            updateHover()
         } else {
             super.sendEvent(event)
         }

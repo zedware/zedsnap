@@ -173,6 +173,7 @@ struct CaptureTests {
         precondition(raster.colorAt(x: 40, y: 510)!.alphaComponent == 0)
         print("PASS: annotations, resize, move, undo, Retina export orientation")
         checkScroll()
+        checkFloatingControls(image)
         let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".png")
         defer { try? FileManager.default.removeItem(at: file) }
         try! rendered.png(to: file, exclusive: true)
@@ -185,6 +186,89 @@ struct CaptureTests {
         precondition(Options(args: ["--ocr-output=relative.png"]).ocr == nil)
         print("PASS: OCR create-new, PNG dimensions and CLI bounds")
         print("PASS: release waits, toolbar placement, Escape cancels, Return copies replacement")
+    }
+
+    static func checkFloatingControls(_ image: CGImage) {
+        func preview(_ view: NSView, _ name: String) {
+            let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds)!
+            view.cacheDisplay(in: view.bounds, to: rep)
+            if CommandLine.arguments.contains("--preview-toolbar") {
+                try! rep.representation(using: .png, properties: [:])!.write(
+                    to: URL(fileURLWithPath: "artifacts/macos/" + name + ".png"))
+            }
+        }
+        let pin = PinSurface(image: image)
+        let panel = ScrollPanel(frame: CGRect(x: 0, y: 0, width: 180, height: 90), interactive: true)
+        panel.contentView = pin
+        pin.layoutSubtreeIfNeeded()
+        precondition(pin.closeButton.isHidden)
+        pin.updateHover(CGPoint(x: 10, y: 10))
+        precondition(!pin.closeButton.isHidden)
+        precondition(pin.closeButton.frame == CGRect(x: 152, y: 62, width: 24, height: 24))
+        preview(pin, "PinHover")
+        panel.setContentSize(CGSize(width: 260, height: 140))
+        pin.layoutSubtreeIfNeeded()
+        precondition(pin.closeButton.frame == CGRect(x: 232, y: 112, width: 24, height: 24))
+        pin.updateHover(CGPoint(x: 270, y: 70))
+        precondition(pin.closeButton.isHidden)
+        print("PASS: hover and top-right close control after pin resizing")
+
+        let display = CGRect(x: -1200, y: 100, width: 1200, height: 800)
+        let layout = ScrollLayout(
+            area: CGRect(x: 200, y: 100, width: 1400, height: 900), display: display, scale: 2, work: display)
+        precondition(layout.region == CGRect(x: -1100, y: 400, width: 700, height: 450))
+        precondition(!layout.controls.intersects(layout.region) && display.contains(layout.controls))
+        precondition(
+            !layout.thumbnail!.intersects(layout.region) && !layout.thumbnail!.intersects(layout.controls))
+        let full = ScrollLayout(
+            area: CGRect(x: 0, y: 0, width: 2400, height: 1600), display: display, scale: 2, work: display)
+        precondition(full.thumbnail == nil && display.contains(full.controls))
+        var pace = ScrollPace()
+        pace.observe(rows: 10, frameHeight: 900)
+        precondition(pace.step == 10)
+        pace.observe(rows: 300, frameHeight: 900)
+        precondition(pace.step < 10)
+        pace.observe(rows: 0, frameHeight: 900)
+        precondition(pace.misses == 1)
+        let controls = ScrollControls(frame: CGRect(origin: .zero, size: layout.controls.size))
+        panel.setContentSize(layout.controls.size)
+        panel.contentView = controls
+        let buttons = controls.subviews.compactMap { $0 as? IconButton }
+        precondition(buttons.count == 4 && buttons.filter { $0.isEnabled }.count == 1)
+        controls.enableOutput()
+        var outputs = [ScrollControls.Action]()
+        controls.onAction = { outputs.append($0) }
+        for b in buttons { b.performClick(nil) }
+        precondition(outputs == [.save, .preview, .cancel, .done])
+        controls.status.stringValue = "Space to start or pause · Enter to finish · Esc to go back"
+        controls.start.title = "▶  Start scrolling"
+        preview(controls, "ScrollControls")
+        let border = ScrollBorder(frame: controls.bounds)
+        panel.contentView = border
+        border.armed = true
+        precondition(!panel.ignoresMouseEvents)
+        var clicks = [CGPoint]()
+        border.clicked = { clicks.append($0) }
+        func sendClick(_ point: CGPoint) {
+            for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                let event = NSEvent.mouseEvent(
+                    with: type, location: point, modifierFlags: [], timestamp: 0,
+                    windowNumber: panel.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 0
+                )!
+                if type == .leftMouseDown {
+                    border.mouseDown(with: event)
+                } else {
+                    border.mouseUp(with: event)
+                }
+            }
+        }
+        sendClick(CGPoint(x: 1, y: 1))
+        sendClick(CGPoint(x: 25, y: 25))
+        border.armed = false
+        sendClick(CGPoint(x: 25, y: 25))
+        precondition(clicks == [panel.convertPoint(toScreen: CGPoint(x: 25, y: 25))])
+        precondition(panel.ignoresMouseEvents)
+        print("PASS: scrolling controls, gated clicks, Retina layout and adaptive steps")
     }
 
     static func checkScroll() {
