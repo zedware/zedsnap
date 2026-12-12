@@ -50,6 +50,7 @@ final class SelectionView: NSView {
     let frameImage: CGImage
     let preview: NSImage
     let actions = NSStackView()
+    var customBarOrigin: CGPoint?
     var region = CGRect.zero
     var pixels: CGRect? {
         pixelRect(
@@ -61,6 +62,7 @@ final class SelectionView: NSView {
     var marks = [Mark]()
     var draft: Mark?
     var field: NSTextField?
+    private let inputName = NSTextField(labelWithString: "")
     var result = Output.copy
     var onBegin: () -> Void = {}
     var onScroll: ((CGRect) -> Void)?
@@ -112,7 +114,26 @@ final class SelectionView: NSView {
                 CGRect(x: region.minX - 8, y: y - 8, width: region.width + 16, height: 16),
                 cursor: .resizeUpDown)
         }
+        if #available(macOS 15, *) {
+            for (x, y, position): (CGFloat, CGFloat, NSCursor.FrameResizePosition) in [
+                (region.minX, region.minY, .topLeft), (region.minX, region.maxY, .bottomLeft),
+                (region.maxX, region.minY, .topRight), (region.maxX, region.maxY, .bottomRight),
+            ] {
+                addCursorRect(
+                    CGRect(x: x - 8, y: y - 8, width: 16, height: 16),
+                    cursor: .frameResize(position: position, directions: .all))
+            }
+        }
         if !actions.isHidden { addCursorRect(actions.frame, cursor: .arrow) }
+    }
+
+    var labelOrigin: CGPoint {
+        var y = max(0, region.minY - 22)
+        let x = min(region.minX, bounds.width - 120)
+        if !actions.isHidden && actions.frame.intersects(CGRect(x: x, y: y, width: 120, height: 20)) {
+            y = actions.frame.minY >= 24 ? actions.frame.minY - 22 : actions.frame.maxY + 2
+        }
+        return CGPoint(x: x, y: y)
     }
 
     override func draw(_ dirtyRect: NSRect) {
@@ -141,7 +162,7 @@ final class SelectionView: NSView {
         if let r = pixels {
             let label = " \(Int(r.width)) × \(Int(r.height)) "
             label.draw(
-                at: CGPoint(x: min(region.minX, bounds.width - 120), y: max(0, region.minY - 21)),
+                at: labelOrigin,
                 withAttributes: [
                     .foregroundColor: NSColor.white, .backgroundColor: NSColor.black.withAlphaComponent(0.8),
                     .font: NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .medium),
@@ -173,6 +194,7 @@ final class SelectionView: NSView {
             region = .zero
             marks.removeAll()
             tool = .select
+            customBarOrigin = nil
         }
         dragging = true
         actions.isHidden = true
@@ -212,22 +234,14 @@ final class SelectionView: NSView {
         guard dragging else { return }
         mouseDragged(with: event)
         dragging = false
-        if var mark = draft {
+        if let mark = draft {
             draft = nil
-            if mark.tool == .mosaic {
-                let r = mark.rect
-                if let area = pixelRect(
-                    from: r.origin, to: CGPoint(x: r.maxX, y: r.maxY), view: bounds.size,
-                    image: CGSize(width: frameImage.width, height: frameImage.height)),
-                    let part = frameImage.cropping(to: area), let patch = mosaic(part, style: style)
-                {
-                    mark.patch = NSImage(cgImage: patch, size: r.size)
-                    marks.append(mark)
-                } else {
-                    NSSound.beep()
-                }
-            } else {
-                marks.append(mark)
+            if mark.tool != .mosaic || !mark.rect.isEmpty { marks.append(mark) }
+        }
+        if moving || tool == .mosaic {
+            // A moved mosaic must sample the new desktop location.
+            for i in marks.indices where marks[i].tool == .mosaic {
+                marks[i].patch = mosaicPatch(marks[i])
             }
         }
         guard pixels != nil else { return }
@@ -240,6 +254,25 @@ final class SelectionView: NSView {
             if options.mode == "ocr", options.ocr != nil { export(.ocr) }
             if options.mode == "scroll" { scrollCapture() }
         }
+    }
+
+    private func mosaicPatch(_ mark: Mark) -> NSImage? {
+        let r = mark.rect
+        let size = CGSize(width: frameImage.width, height: frameImage.height)
+        guard
+            let area = pixelRect(
+                from: r.origin, to: CGPoint(x: r.maxX, y: r.maxY), view: bounds.size, image: size)
+        else { return nil }
+        // Include enough background for a final partial block's center sample.
+        let extra = CGFloat(mark.style.block / 2)
+        let sample = CGRect(
+            x: area.minX, y: area.minY, width: area.width + extra, height: area.height + extra
+        )
+        .intersection(CGRect(origin: .zero, size: size))
+        guard let part = frameImage.cropping(to: sample),
+            let patch = mosaic(part, style: mark.style)?.cropping(to: CGRect(origin: .zero, size: area.size))
+        else { return nil }
+        return NSImage(cgImage: patch, size: r.size)
     }
 
     func beginText() {
@@ -255,12 +288,36 @@ final class SelectionView: NSView {
         field = edit
         addSubview(edit)
         edit.selectText(nil)
+        inputName.font = .systemFont(ofSize: 12, weight: .medium)
+        inputName.textColor = .white
+        inputName.backgroundColor = .black.withAlphaComponent(0.8)
+        inputName.drawsBackground = true
+        addSubview(inputName)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(updateInputName),
+            name: NSTextInputContext.keyboardSelectionDidChangeNotification, object: nil)
+        updateInputName()
+    }
+
+    @objc private func updateInputName() {
+        guard let field, let id = NSTextInputContext.current?.selectedKeyboardInputSource,
+            let name = NSTextInputContext.localizedName(forInputSource: id)
+        else { return }
+        inputName.stringValue = " " + name + " "
+        inputName.sizeToFit()
+        inputName.setFrameOrigin(
+            CGPoint(
+                x: min(field.frame.minX, bounds.width - inputName.frame.width),
+                y: field.frame.minY >= 22 ? field.frame.minY - 20 : field.frame.maxY + 2))
     }
     @objc func acceptText() { commitText() }
     func commitText(discard: Bool = false) {
         guard let edit = field else { return }
         field = nil
-        let text = edit.stringValue
+        NotificationCenter.default.removeObserver(
+            self, name: NSTextInputContext.keyboardSelectionDidChangeNotification, object: nil)
+        inputName.removeFromSuperview()
+        let text = edit.currentEditor()?.string ?? edit.stringValue
         edit.removeFromSuperview()
         window?.makeFirstResponder(nil)
         guard !discard, !text.isEmpty else { return }

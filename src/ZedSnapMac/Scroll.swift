@@ -146,10 +146,14 @@ final class Stitcher {
                 do {
                     let content = try await SCShareableContent.excludingDesktopWindows(
                         false, onScreenWindowsOnly: true)
-                    guard let self,
+                    guard let self else { return }
+                    guard
                         let display = content.displays.first(where: { $0.displayID == self.desktop.displayID }
                         )
-                    else { return }
+                    else {
+                        self.pause(tr("NoDisplay"))
+                        return
+                    }
                     let ours = content.applications.filter {
                         $0.processID == ProcessInfo.processInfo.processIdentifier
                     }
@@ -159,9 +163,19 @@ final class Stitcher {
                             display: display, excludingApplications: ours, exceptingWindows: []))
                     while !Task.isCancelled {
                         let shot = try await source.grab()
-                        guard !Task.isCancelled, let crop = shot.cropping(to: self.area) else { return }
+                        guard !Task.isCancelled else { return }
+                        guard let crop = shot.cropping(to: self.area), crop.width == Int(self.area.width),
+                            crop.height == Int(self.area.height)
+                        else {
+                            self.pause(tr("ScrollTarget"))
+                            return
+                        }
                         self.accept(crop)
                         if self.running {
+                            guard NSScreen.screens.contains(self.desktop.screen) else {
+                                self.pause(tr("NoDisplay"))
+                                return
+                            }
                             let event = CGEvent(
                                 scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1,
                                 wheel1: -self.step, wheel2: 0, wheel3: 0)
@@ -238,6 +252,10 @@ final class Stitcher {
             window.isReleasedWhenClosed = false
             let scroll = NSScrollView(frame: CGRect(x: 0, y: 48, width: size.width, height: size.height - 48))
             scroll.hasVerticalScroller = true
+            scroll.hasHorizontalScroller = true
+            scroll.allowsMagnification = true
+            scroll.minMagnification = 1
+            scroll.maxMagnification = 8
             let ratio = min(1, (size.width - 20) / CGFloat(image.width))
             let full = NSImageView(
                 frame: CGRect(

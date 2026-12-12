@@ -1,5 +1,21 @@
 import AppKit
 
+private final class Grip: NSImageView {
+    var last = CGPoint.zero
+    override func mouseDown(with event: NSEvent) { last = event.locationInWindow }
+    override func mouseDragged(with event: NSEvent) {
+        guard let view = window?.contentView as? SelectionView else { return }
+        let p = event.locationInWindow
+        let bar = view.actions.frame
+        view.customBarOrigin = CGPoint(
+            x: min(view.bounds.width - bar.width, max(0, bar.minX + p.x - last.x)),
+            y: min(view.bounds.height - bar.height, max(0, bar.minY - p.y + last.y)))
+        view.showBar()
+        last = p
+    }
+    override func resetCursorRects() { addCursorRect(bounds, cursor: .openHand) }
+}
+
 extension SelectionView {
     func configureBar() {
         actions.orientation = .horizontal
@@ -11,6 +27,12 @@ extension SelectionView {
         actions.appearance = NSAppearance(named: .darkAqua)
         actions.isHidden = true
         addSubview(actions)
+        let handle = Grip()
+        handle.image = NSImage(systemSymbolName: "line.3.horizontal", accessibilityDescription: nil)
+        handle.contentTintColor = .lightGray
+        handle.widthAnchor.constraint(equalToConstant: 20).isActive = true
+        handle.heightAnchor.constraint(equalToConstant: 28).isActive = true
+        actions.addArrangedSubview(handle)
         func button(_ symbol: String, _ label: String, _ action: Selector, tag: Int = -1) {
             let title = tr(label)
             let image =
@@ -61,7 +83,7 @@ extension SelectionView {
         let y =
             below + bar.height + margin <= bounds.height
             ? below : (above >= margin ? above : bounds.height - bar.height - margin)
-        actions.frame = CGRect(origin: CGPoint(x: max(margin, x), y: y), size: bar)
+        actions.frame = CGRect(origin: customBarOrigin ?? CGPoint(x: max(margin, x), y: y), size: bar)
         actions.isHidden = false
         window?.invalidateCursorRects(for: self)
         needsDisplay = true
@@ -81,7 +103,11 @@ extension SelectionView {
             .systemRed, .systemOrange, .systemYellow, .systemGreen, .systemTeal, .systemBlue, .systemPurple,
             .white, .black,
         ] {
-            let item = ActionItem(tr("Color"), checked: style.color == color) {
+            let rgb = color.usingColorSpace(.sRGB) ?? .black
+            let hex = String(
+                format: "#%02X%02X%02X", Int(rgb.redComponent * 255), Int(rgb.greenComponent * 255),
+                Int(rgb.blueComponent * 255))
+            let item = ActionItem(hex, checked: style.color == color) {
                 self.style.color = color
                 self.showBar()
             }

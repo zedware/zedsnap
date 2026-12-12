@@ -52,7 +52,24 @@ struct Desktop {
             app.setActivationPolicy(.accessory)
             Strings.load(options.value("locale") ?? UserDefaults.standard.string(forKey: "language"))
             if options.resident { tray = Tray() }
-            if !options.args.contains("--tray") { start() }
+            if let file = options.value("pin-image") {
+                let origin = CGPoint(
+                    x: Int(options.value("pin-x") ?? "") ?? 0,
+                    y: Int(options.value("pin-y") ?? "") ?? 0)
+                guard
+                    let screen = NSScreen.screens.first(where: { $0.frame.contains(origin) })
+                        ?? NSScreen.main,
+                    let image = NSImage(contentsOfFile: file)?.cgImage(
+                        forProposedRect: nil, context: nil, hints: nil)
+                else { exit(2) }
+                let pin = Pin(image, on: screen)
+                if options.value("pin-x") != nil && options.value("pin-y") != nil {
+                    pin.setFrameOrigin(origin)
+                }
+                pin.onClose = { exit(1) }
+            } else if !options.resident || !options.args.contains("--tray") {
+                start()
+            }
             app.run()
         }
 
@@ -87,7 +104,7 @@ struct Desktop {
                         let overlay = Overlay(
                             contentRect: screen.frame, styleMask: .borderless, backing: .buffered,
                             defer: false)
-                        overlay.level = .screenSaver
+                        overlay.level = NSWindow.Level(rawValue: NSWindow.Level.statusBar.rawValue + 1)
                         overlay.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
                         let view = SelectionView(size: screen.frame.size, image: image) {
                             [weak overlay] crop in
@@ -171,7 +188,15 @@ struct Desktop {
             let script = NSAppleScript(
                 source: """
                     tell application "Microsoft Excel"
-                        if class of selection is range then copy picture selection appearance screen format bitmap
+                        set chosenRange to selection
+                        if class of chosenRange is not range then return
+                        if (count of areas of chosenRange) is not 1 then return
+                        if (count of cells of chosenRange) is 1 then set chosenRange to used range of active sheet
+                        set pixelWidth to (width of chosenRange) * 2
+                        set pixelHeight to (height of chosenRange) * 2
+                        if pixelWidth ≤ 0 or pixelHeight ≤ 0 or pixelHeight > 30000 then return
+                        if pixelWidth * pixelHeight > 24000000 then return
+                        copy picture chosenRange appearance screen format bitmap
                     end tell
                     """)
             var error: NSDictionary?

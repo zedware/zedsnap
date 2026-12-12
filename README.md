@@ -148,7 +148,7 @@ replace it. A new selection discards existing marks. Moving a selection moves
 its annotations with it. Capture across a display boundary is unsupported.
 
 - Pick a rectangle, rounded rectangle, circle, ellipse, arrow, pen or mosaic
-  and drag. Use the sliders menu for color, thickness, text and mosaic options.
+  and drag. The grip on the left moves the toolbar. Use the sliders menu for color, thickness, text and mosaic options.
 - Click to number steps. For text or a tiled watermark, click inside the
   selection, type and press Return. Escape discards the active text edit.
 - Command-Z removes the latest mark. Command-S saves a PNG or JPEG.
@@ -176,10 +176,13 @@ forwarding and capture modes documented above. Exit codes are 0 for copy,
 1 for cancellation or save, 2 for failure, 3 for OCR handoff and 4 for
 forwarding. A one-shot pin keeps the process alive until closed.
 `--route-targets` tries Excel's Copy Picture command on the frontmost selected
-range via Apple Events before falling back to region capture. This requires
+range via Apple Events before falling back to region capture. A single cell
+requests the worksheet’s used range. This requires
 Excel automation permission. `--excel-export-only` fails if routing fails.
-The Windows worksheet-specific automation and Ktalk window owner handling
-are not available on macOS.
+For an existing image, use `--pin-image=/absolute/path.png` with optional
+`--pin-x` and `--pin-y` in AppKit screen points. The file remains with the
+caller. The Windows worksheet viewport automation and Ktalk window owner
+handling are not available on macOS.
 
 ### Verification
 

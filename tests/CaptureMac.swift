@@ -32,6 +32,13 @@ struct CaptureTests {
         precondition(results.isEmpty)
         let bar = view.subviews.compactMap { $0 as? NSStackView }.first!
         precondition(!bar.isHidden && !bar.frame.isEmpty && view.bounds.contains(bar.frame))
+        view.layoutSubtreeIfNeeded()
+        precondition(bar.arrangedSubviews.count >= 18)
+        for button in bar.arrangedSubviews {
+            precondition(!button.isHidden && !button.frame.isEmpty && bar.bounds.contains(button.frame))
+        }
+        precondition(
+            !bar.frame.intersects(CGRect(origin: view.labelOrigin, size: CGSize(width: 120, height: 20))))
         key(53)
         precondition(results.count == 1 && results[0] == nil)
         view.mouseDown(with: mouse(.leftMouseDown, 0, 0))

@@ -7,7 +7,11 @@ struct Options {
     }
     var mode: String { value("capture-mode") ?? "screenshot" }
     var delay: Int { min(10000, max(0, Int(value("delay") ?? "") ?? (resident ? 0 : 1500))) }
-    var resident: Bool { args.contains("--tray") || !args.contains { $0.hasPrefix("--") } }
+    var resident: Bool {
+        let flags = args.filter { $0.hasPrefix("--") }
+        return flags.isEmpty
+            || (flags.contains("--tray") && flags.allSatisfy { $0 == "--tray" || $0.hasPrefix("--locale=") })
+    }
     var ocr: URL? {
         guard let path = value("ocr-output"), path.hasPrefix("/"), path.lowercased().hasSuffix(".png") else {
             return nil
