@@ -30,20 +30,19 @@ foreach ($file in Get-ChildItem -LiteralPath $sourceRoot -Filter '*.cs' -File) {
     }
 }
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework\v4.0.30319\csc.exe'
-$resources = & (Join-Path $sourceRoot 'build-resources.ps1') `
-    -IntermediateDirectory (Join-Path $testRoot 'resources') -OutputDirectory $testRoot `
-    -AssemblyName 'ScreenshotLocalizationTests' -Compiler $compiler
+$resourceArgs = & (Join-Path $sourceRoot 'build-resources.ps1') `
+    -IntermediateDirectory (Join-Path $testRoot 'resources')
 $output = Join-Path $testRoot 'ScreenshotLocalizationTests.exe'
 & $compiler /nologo /target:exe /platform:x86 /optimize+ /out:$output `
-    "/resource:$resources,ZedSnap.Resources.Strings.resources" `
+    @resourceArgs `
     (Join-Path $sourceRoot 'Strings.cs') (Join-Path $PSScriptRoot 'ScreenshotLocalizationTests.cs')
 if ($LASTEXITCODE -ne 0) { throw 'Localization test compilation failed.' }
 & $output
 if ($LASTEXITCODE -ne 0) { throw 'Localization tests failed.' }
-# Fresh directory: never rename/remove the actual runtime satellite to test fallback.
-$fallbackDirectory = Join-Path $testRoot ('without-satellite-' + [Guid]::NewGuid().ToString('N'))
-New-Item -ItemType Directory -Path $fallbackDirectory | Out-Null
-$fallbackProgram = Join-Path $fallbackDirectory 'ScreenshotLocalizationTests.exe'
-Copy-Item -LiteralPath $output -Destination $fallbackProgram
-& $fallbackProgram --without-satellite
-if ($LASTEXITCODE -ne 0) { throw 'Missing-satellite fallback test failed.' }
+# Fresh directory: verify the standalone exe carries all embedded translations with no sidecar files.
+$standaloneDirectory = Join-Path $testRoot ('standalone-' + [Guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $standaloneDirectory | Out-Null
+$standaloneProgram = Join-Path $standaloneDirectory 'ScreenshotLocalizationTests.exe'
+Copy-Item -LiteralPath $output -Destination $standaloneProgram
+& $standaloneProgram --standalone
+if ($LASTEXITCODE -ne 0) { throw 'Standalone embedded localization test failed.' }

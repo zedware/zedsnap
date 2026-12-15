@@ -25,8 +25,8 @@ User guides · [English](runtime-docs/README.md) ·
 
 ### Windows
 
-Extract the entire ZIP into one folder and run `zedsnap.exe`. Keep the language
-folders beside the executable. Closing or minimizing the main window leaves
+Extract `zedsnap.exe` from the ZIP and run it. All interface languages are
+embedded in the single executable. Closing or minimizing the main window leaves
 ZedSnap running. Double-click the **Z** in the notification area to reopen it,
 or right-click and choose **Exit** to quit.
 

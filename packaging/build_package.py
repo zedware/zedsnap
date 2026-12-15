@@ -39,10 +39,7 @@ def build_package(release_id):
         for doc in ("LICENSE", "THIRD_PARTY_NOTICES.md"):
             shutil.copyfile(ROOT / doc, stage / doc)
 
-        files = ["zedsnap.exe", "zedsnap.exe.config", *guides, "LICENSE", "THIRD_PARTY_NOTICES.md"]
-        for source in sorted((ROOT / "src/ZedSnap/Resources").glob("Strings.*.resx")):
-            culture = source.stem.split(".", 1)[1]
-            files.append(f"{culture}/zedsnap.resources.dll")
+        files = ["zedsnap.exe", *guides, "LICENSE", "THIRD_PARTY_NOTICES.md"]
 
         built = work / name
         with zipfile.ZipFile(built, "w", zipfile.ZIP_DEFLATED) as package:

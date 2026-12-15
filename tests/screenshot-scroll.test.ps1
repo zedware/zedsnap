@@ -26,15 +26,14 @@ if (-not (Test-Path -LiteralPath $compiler)) { throw "C# compiler not found: $co
 foreach ($assembly in @($uiaClient, $uiaTypes, $windowsBase)) {
     if (-not (Test-Path -LiteralPath $assembly)) { throw "Required .NET Framework assembly not found: $assembly" }
 }
-$resources = & (Join-Path $sourceRoot 'build-resources.ps1') `
-    -IntermediateDirectory (Join-Path $testRoot 'resources') -OutputDirectory $testRoot `
-    -AssemblyName ([IO.Path]::GetFileNameWithoutExtension($output)) -Compiler $compiler
+$resourceArgs = & (Join-Path $sourceRoot 'build-resources.ps1') `
+    -IntermediateDirectory (Join-Path $testRoot 'resources')
 & $compiler /nologo "/target:$targetType" /platform:x86 /optimize+ "/main:$entryPoint" /out:$output `
     /reference:System.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll `
     /reference:Microsoft.CSharp.dll `
     "/reference:$uiaClient" "/reference:$uiaTypes" "/reference:$windowsBase" `
     "/resource:$(Join-Path $sourceRoot 'Tray.ico'),ZedSnap.Tray.ico" `
-    "/resource:$resources,ZedSnap.Resources.Strings.resources" (Join-Path $sourceRoot 'Strings.cs') `
+    @resourceArgs (Join-Path $sourceRoot 'Strings.cs') `
     (Join-Path $sourceRoot 'AnnotationInputIndicator.cs') `
     (Join-Path $sourceRoot 'TrayWindow.cs') (Join-Path $sourceRoot 'ZedSnap.cs') `
     (Join-Path $sourceRoot 'ExcelSheetCapture.cs') (Join-Path $sourceRoot 'ExcelRangeCapture.cs') `

@@ -4,7 +4,7 @@
 
 ## Get started
 
-**Windows** · Extract the entire ZIP into one folder and double-click `zedsnap.exe`. Keep the language folders beside the executable. Closing or minimizing the main window leaves ZedSnap running, so you can take a screenshot while working in another app.
+**Windows** · Extract `zedsnap.exe` from the ZIP and double-click it to start. All interface languages are embedded in the single executable. Closing or minimizing the main window leaves ZedSnap running, so you can take a screenshot while working in another app.
 
 **macOS 14+** · Unzip the archive and open `ZedSnap.app`. Allow screen recording in **System Settings → Privacy & Security**, then reopen ZedSnap. The app starts a capture on launch. Press **Esc** to cancel and leave it running in the menu bar.
 

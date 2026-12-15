@@ -59,8 +59,8 @@ Use `-Fixture` or `-DesktopFixture` on `tests\screenshot-scroll.test.ps1`
 to build interactive fixtures. For Rust changes, also run the
 [Windows x86 comparison](core/README.md) with the MSVC toolchain.
 
-`build.ps1` writes `zedsnap.exe`, `zedsnap.exe.config`, and
-`zedsnap.resources.dll` under each of `zh`, `zh-Hant`, and `ja` in
+`build.ps1` writes a standalone `zedsnap.exe` with embedded English,
+Simplified Chinese, Traditional Chinese, and Japanese resources in
 `artifacts\runtime`. Preserve that layout.
 
 ```powershell

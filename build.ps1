@@ -31,9 +31,8 @@ foreach ($assembly in @($uiaClient, $uiaTypes, $windowsBase)) {
 $outputRoot = [IO.Path]::GetFullPath($OutputDirectory)
 New-Item -ItemType Directory -Path $outputRoot -Force | Out-Null
 $output = Join-Path $outputRoot "$AssemblyName.exe"
-$resources = & (Join-Path $sourceRoot 'build-resources.ps1') `
-    -IntermediateDirectory (Join-Path $PSScriptRoot 'artifacts\obj\resources') `
-    -OutputDirectory $outputRoot -AssemblyName $AssemblyName -Compiler $compiler
+$resourceArgs = & (Join-Path $sourceRoot 'build-resources.ps1') `
+    -IntermediateDirectory (Join-Path $PSScriptRoot 'artifacts\obj\resources')
 
 & $compiler /nologo /target:winexe "/win32icon:$(Join-Path $sourceRoot 'Tray.ico')" /platform:x86 /optimize+ `
     "/win32manifest:$(Join-Path $sourceRoot 'ZedSnap.manifest')" `
@@ -41,7 +40,7 @@ $resources = & (Join-Path $sourceRoot 'build-resources.ps1') `
     /reference:Microsoft.CSharp.dll `
     "/reference:$uiaClient" "/reference:$uiaTypes" "/reference:$windowsBase" `
     "/resource:$(Join-Path $sourceRoot 'Tray.ico'),ZedSnap.Tray.ico" `
-    "/resource:$resources,ZedSnap.Resources.Strings.resources" `
+    @resourceArgs `
     "/out:$output" `
     (Join-Path $sourceRoot 'AnnotationInputIndicator.cs') `
     (Join-Path $sourceRoot 'TrayWindow.cs') (Join-Path $sourceRoot 'ZedSnap.cs') `
@@ -53,6 +52,4 @@ if ($LASTEXITCODE -ne 0) {
     throw "ZedSnap compilation failed with exit code $LASTEXITCODE"
 }
 
-Copy-Item -LiteralPath (Join-Path $sourceRoot 'ZedSnap.exe.config') `
-    -Destination "$output.config" -Force
 Write-Host "Built $output"

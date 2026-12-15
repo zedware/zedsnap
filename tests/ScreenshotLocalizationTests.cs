@@ -16,11 +16,17 @@ internal static class ScreenshotLocalizationTests
     {
         try
         {
-            if (args.Length > 0 && args[0] == "--without-satellite")
+            if (args.Length > 0 && args[0] == "--standalone")
             {
                 Strings.SetLocale("zh-CN");
-                Check(Strings.Get("Save") == "Save", "missing satellite falls back to embedded English");
-                Console.WriteLine("PASS: missing satellite English fallback");
+                Check(Strings.Get("Save") == "保存", "standalone exe embeds Simplified Chinese");
+                Strings.SetLocale("zh-TW");
+                Check(Strings.Get("Save") == "儲存", "standalone exe embeds Traditional Chinese");
+                Strings.SetLocale("ja-JP");
+                Check(Strings.Get("TrayLanguage") == "言語", "standalone exe embeds Japanese");
+                Strings.SetLocale("fr-FR");
+                Check(Strings.Get("Save") == "Save", "unsupported locale falls back to embedded English");
+                Console.WriteLine("PASS: standalone single-exe embedded localization and English fallback");
                 return 0;
             }
             foreach (string locale in new[] { "zh", "zh-CN", "zh_CN", "ZH-cn", "zh-Hans", "zh-SG" })
@@ -58,14 +64,14 @@ internal static class ScreenshotLocalizationTests
             Check(Strings.Format("ScrollPreviewTitle", 626, 3540) == "滚动截图预览 — 626 × 3540", "preview formatting");
             Check(Strings.Error("SaveFailed", new Exception("details")).StartsWith("无法保存图片。"), "translated error context");
 
-            var manager = new ResourceManager(Strings.ResourceName, typeof(Strings).Assembly);
-            var english = manager.GetResourceSet(CultureInfo.GetCultureInfo("en"), true, true);
-            var chinese = manager.GetResourceSet(CultureInfo.GetCultureInfo("zh"), true, false);
-            Check(chinese != null, "satellite loads without using neutral fallback");
-            var japanese = manager.GetResourceSet(CultureInfo.GetCultureInfo("ja"), true, false);
-            Check(japanese != null, "Japanese satellite loads directly");
-            var traditional = manager.GetResourceSet(CultureInfo.GetCultureInfo("zh-Hant"), true, false);
-            Check(traditional != null, "Traditional Chinese satellite loads directly");
+            var english = Strings.GetResourceSet(CultureInfo.InvariantCulture);
+            Check(english != null, "embedded English resource set loads");
+            var chinese = Strings.GetResourceSet(CultureInfo.GetCultureInfo("zh"));
+            Check(chinese != null, "embedded Simplified Chinese resource set loads directly");
+            var japanese = Strings.GetResourceSet(CultureInfo.GetCultureInfo("ja"));
+            Check(japanese != null, "embedded Japanese resource set loads directly");
+            var traditional = Strings.GetResourceSet(CultureInfo.GetCultureInfo("zh-Hant"));
+            Check(traditional != null, "embedded Traditional Chinese resource set loads directly");
             int count = 0;
             foreach (DictionaryEntry entry in english)
             {
